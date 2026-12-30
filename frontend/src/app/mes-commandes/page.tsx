@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/layout/PageHeader';
@@ -8,6 +9,7 @@ import { formatCdfPrice } from '../../utils/format';
 import { ParentOrder, ParentOrderStatus, SubOrderStatus } from '../../types';
 import { api } from '../../services/api';
 import { useRealtime } from '../../context/RealtimeContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 const parentOrderStatusLabels: Record<ParentOrderStatus, string> = {
   PENDING: 'En attente',
@@ -38,14 +40,15 @@ const subOrderStatusLabels: Record<SubOrderStatus, string> = {
   CANCELLED: 'Annulée',
 };
 
-function formatReceiptDate(value: string): string {
+function formatReceiptDate(value: string, language: 'fr' | 'en'): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? 'Date indisponible'
-    : date.toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+    : date.toLocaleString(language === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 }
 
 function OrderReceipt({ order, onPrint }: { order: ParentOrder; onPrint: () => void }) {
+  const { language } = useLanguage();
   const deliveryAddress = [
     order.deliveryAddress,
     order.deliveryCommune,
@@ -58,8 +61,8 @@ function OrderReceipt({ order, onPrint }: { order: ParentOrder; onPrint: () => v
     <article className="order-receipt mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border border-stone-200 border-t-4 border-t-emerald-800 bg-white">
       <header className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-800">AgroConnect RDC</p>
-          <h2 className="mt-1 text-xl font-black tracking-tight text-stone-950">Facture / reçu de commande</h2>
+          <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-800">{<LocalizedText text={"AgroConnect RDC"} />}</p>
+          <h2 className="mt-1 text-xl font-black tracking-tight text-stone-950">{<LocalizedText text={"Facture / reçu de commande"} />}</h2>
         </div>
         <button
           type="button"
@@ -69,43 +72,42 @@ function OrderReceipt({ order, onPrint }: { order: ParentOrder; onPrint: () => v
           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
           </svg>
-          Imprimer / enregistrer
-        </button>
+          {<LocalizedText text={" Imprimer / enregistrer "} />}</button>
       </header>
 
       <div className="grid gap-3 border-y border-stone-200 bg-stone-50/70 px-5 py-4 text-xs sm:grid-cols-3 sm:px-7">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">Commande</p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">{<LocalizedText text={"Commande"} />}</p>
           <p className="mt-1 break-all font-mono font-bold text-stone-900">{order.orderNumber}</p>
         </div>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">Date</p>
-          <p className="mt-1 font-medium text-stone-800">{formatReceiptDate(order.createdAt)}</p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">{<LocalizedText text={"Date"} />}</p>
+          <p className="mt-1 font-medium text-stone-800"><LocalizedText text={formatReceiptDate(order.createdAt, language)} /></p>
         </div>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">Statut</p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">{<LocalizedText text={"Statut"} />}</p>
           <span className={`mt-1 inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${parentOrderStatusClasses[order.status]}`}>
-            {parentOrderStatusLabels[order.status]}
+            <LocalizedText text={parentOrderStatusLabels[order.status]} />
           </span>
         </div>
       </div>
 
       <div className="space-y-5 px-5 py-5 sm:px-7 sm:py-6">
-        <section className="grid gap-3 text-xs sm:grid-cols-2" aria-label="Informations de livraison">
+        <section className="grid gap-3 text-xs sm:grid-cols-2" aria-label={language === 'en' ? 'Delivery information' : 'Informations de livraison'}>
           <div>
-            <p className="font-bold text-stone-800">{order.recipientName || 'Destinataire non renseigné'}</p>
-            <p className="mt-1 text-stone-600">{order.recipientPhone || 'Téléphone non renseigné'}</p>
+            <p className="font-bold text-stone-800">{order.recipientName || <LocalizedText text="Destinataire non renseigné" />}</p>
+            <p className="mt-1 text-stone-600">{order.recipientPhone || <LocalizedText text="Téléphone non renseigné" />}</p>
           </div>
           <div className="sm:text-right">
-            <p className="font-semibold text-stone-800">{deliveryAddress || 'Adresse non renseignée'}</p>
-            {order.deliveryInstructions && <p className="mt-1 text-stone-500">Note : {order.deliveryInstructions}</p>}
+            <p className="font-semibold text-stone-800">{deliveryAddress || <LocalizedText text="Adresse non renseignée" />}</p>
+            {order.deliveryInstructions && <p className="mt-1 text-stone-500">{<LocalizedText text={"Note : "} />}{order.deliveryInstructions}</p>}
           </div>
         </section>
 
-        <section aria-label={`Articles commandés, ${itemCount} article(s)`}>
+        <section aria-label={language === 'en' ? `Ordered items, ${itemCount} item(s)` : `Articles commandés, ${itemCount} article(s)`}>
           <div className="mb-2 flex items-center justify-between border-b border-stone-200 pb-2">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-stone-600">Articles</h3>
-            <span className="text-[10px] font-semibold text-stone-500">{itemCount} article(s)</span>
+            <h3 className="text-xs font-bold uppercase tracking-wide text-stone-600">{<LocalizedText text={"Articles"} />}</h3>
+            <span className="text-[10px] font-semibold text-stone-500">{itemCount} {<LocalizedText text={" article(s)"} />}</span>
           </div>
           <div className="divide-y divide-stone-100">
             {order.subOrders.map((sub) => (
@@ -113,7 +115,7 @@ function OrderReceipt({ order, onPrint }: { order: ParentOrder; onPrint: () => v
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs font-bold text-stone-900">{sub.sellerName}</p>
                   <span className="rounded-full bg-stone-100 px-2 py-1 text-[10px] font-semibold text-stone-600">
-                    {subOrderStatusLabels[sub.status]}
+                    <LocalizedText text={subOrderStatusLabels[sub.status]} />
                   </span>
                 </div>
                 {sub.items?.map((item) => (
@@ -121,9 +123,9 @@ function OrderReceipt({ order, onPrint }: { order: ParentOrder; onPrint: () => v
                     <div className="min-w-0">
                       <p className="font-medium text-stone-800">{item.productName}</p>
                       <p className="mt-0.5 text-[10px] text-stone-500">
-                        {item.quantity} × {formatCdfPrice(item.unitPriceCdf)}
+                        {item.quantity} {<LocalizedText text={" × "} />}{formatCdfPrice(item.unitPriceCdf)}
                         {' · '}
-                        {item.saleType === 'WHOLESALE' ? 'Gros' : 'Détail'}
+                        <LocalizedText text={item.saleType === 'WHOLESALE' ? 'Gros' : 'Détail'} />
                       </p>
                     </div>
                     <p className="shrink-0 font-semibold tabular-nums text-stone-900">{formatCdfPrice(item.subtotalCdf)}</p>
@@ -134,30 +136,29 @@ function OrderReceipt({ order, onPrint }: { order: ParentOrder; onPrint: () => v
           </div>
         </section>
 
-        <section className="ml-auto w-full max-w-sm border-t border-stone-200 pt-3" aria-label="Total de la commande">
+        <section className="ml-auto w-full max-w-sm border-t border-stone-200 pt-3" aria-label={language === 'en' ? 'Order total' : 'Total de la commande'}>
           <div className="flex justify-between gap-4 py-1 text-xs text-stone-600">
-            <span>Articles</span>
+            <span>{<LocalizedText text={"Articles"} />}</span>
             <span className="font-medium tabular-nums text-stone-900">{formatCdfPrice(order.totalItemsCdf)}</span>
           </div>
           {order.vatAmountCdf > 0 && (
             <div className="flex justify-between gap-4 py-1 text-xs text-stone-600">
-              <span>TVA ({order.vatRatePercent} %)</span>
+              <span>{<LocalizedText text={"TVA ("} />}{order.vatRatePercent} {<LocalizedText text={" %)"} />}</span>
               <span className="font-medium tabular-nums text-stone-900">{formatCdfPrice(order.vatAmountCdf)}</span>
             </div>
           )}
           <div className="flex justify-between gap-4 py-1 text-xs text-stone-600">
-            <span>Livraison</span>
+            <span>{<LocalizedText text={"Livraison"} />}</span>
             <span className="font-medium tabular-nums text-stone-900">{formatCdfPrice(order.deliveryFeeCdf)}</span>
           </div>
           <div className="mt-2 flex items-center justify-between gap-4 border-t border-dashed border-stone-300 pt-3">
-            <span className="text-sm font-bold text-stone-900">Total à régler au livreur</span>
+            <span className="text-sm font-bold text-stone-900">{<LocalizedText text={"Total à régler au livreur"} />}</span>
             <span className="text-lg font-black tabular-nums text-emerald-900">{formatCdfPrice(order.totalAmountCdf)}</span>
           </div>
         </section>
 
         <p className="border-t border-stone-100 pt-3 text-[10px] leading-5 text-stone-500">
-          Le total inclut la TVA affichée ci-dessus. Paiement en CDF auprès du livreur à la livraison. AgroConnect n’encaisse pas de paiement en ligne; ce document confirme la commande, pas le paiement.
-        </p>
+          {<LocalizedText text={" Le total inclut la TVA affichée ci-dessus. Paiement en CDF auprès du livreur à la livraison. AgroConnect n’encaisse pas de paiement en ligne; ce document confirme la commande, pas le paiement. "} />}</p>
       </div>
     </article>
   );
@@ -165,6 +166,7 @@ function OrderReceipt({ order, onPrint }: { order: ParentOrder; onPrint: () => v
 
 export default function MyOrdersPage() {
   const socket = useRealtime();
+  const { language } = useLanguage();
   const { isAuthenticated, isAdmin, isLoading: isAuthLoading } = useAuth();
   const [orders, setOrders] = useState<ParentOrder[]>([]);
   const [orderDetails, setOrderDetails] = useState<Record<string, ParentOrder>>({});
@@ -304,18 +306,18 @@ export default function MyOrdersPage() {
                         <span className="flex flex-wrap items-center gap-3">
                           <span className="text-base font-black text-stone-900">{order.orderNumber}</span>
                           <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${parentOrderStatusClasses[order.status]}`}>
-                            {parentOrderStatusLabels[order.status]}
+                            <LocalizedText text={parentOrderStatusLabels[order.status]} />
                           </span>
                         </span>
                         <span className="mt-1 block text-xs text-stone-500">
-                          Date : {new Date(order.createdAt).toLocaleDateString('fr-FR')}
+                          {<LocalizedText text={" Date : "} />}{new Date(order.createdAt).toLocaleDateString(language === 'en' ? 'en-US' : 'fr-FR')}
                         </span>
                       </span>
 
                       <span className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
                         <span className="text-lg font-black text-emerald-900">{formatCdfPrice(order.totalAmountCdf)}</span>
                         <span className="text-xs font-bold text-emerald-800">
-                          {isExpanded ? 'Masquer les détails' : 'Voir les détails'}
+                          <LocalizedText text={isExpanded ? 'Masquer les détails' : 'Voir les détails'} />
                           <span className="ml-2 inline-block text-base" aria-hidden="true">{isExpanded ? '−' : '+'}</span>
                         </span>
                       </span>
@@ -326,18 +328,16 @@ export default function MyOrdersPage() {
                     <div id={`order-details-${order.id}`} className="space-y-5 border-b border-stone-200 bg-white p-5 sm:p-6">
                       {loadingDetails[order.id] ? (
                         <p role="status" className="py-5 text-center text-sm text-stone-500">
-                          Chargement des détails de la commande…
-                        </p>
+                          {<LocalizedText text={" Chargement des détails de la commande… "} />}</p>
                       ) : detailsErrors[order.id] ? (
                         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between">
-                          <span>{detailsErrors[order.id]}</span>
+                          <span><LocalizedText text={detailsErrors[order.id]} /></span>
                           <button
                             type="button"
                             onClick={() => void loadOrderDetails(order.id)}
                             className="shrink-0 font-bold underline"
                           >
-                            Réessayer
-                          </button>
+                            {<LocalizedText text={" Réessayer "} />}</button>
                         </div>
                       ) : details ? (
                         <OrderReceipt order={details} onPrint={printReceipt} />
@@ -348,8 +348,7 @@ export default function MyOrdersPage() {
                   {!isExpanded && (
                     <div className="p-6 space-y-4">
                       <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                        Sous-commandes spécifiques par vendeur ({order.subOrders?.length || 0}) :
-                      </p>
+                        {<LocalizedText text={" Sous-commandes spécifiques par vendeur ("} />}{order.subOrders?.length || 0}{<LocalizedText text={") : "} />}</p>
 
                       <div className="space-y-3">
                         {order.subOrders?.map((sub) => {
@@ -362,11 +361,11 @@ export default function MyOrdersPage() {
                                 <div className="flex items-center gap-2">
                                   <span className="text-xs font-black text-stone-900">{sub.subOrderNumber}</span>
                                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                                    {sub.status}
+                                    <LocalizedText text={subOrderStatusLabels[sub.status]} />
                                   </span>
                                 </div>
                                 <p className="text-xs text-stone-600 mt-0.5 font-medium">
-                                  Vendeur : {sub.sellerName}
+                                  {<LocalizedText text={" Vendeur : "} />}{sub.sellerName}
                                 </p>
                               </div>
 

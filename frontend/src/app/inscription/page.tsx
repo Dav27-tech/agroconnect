@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
@@ -95,13 +96,11 @@ function RegisterForm() {
       <div className="relative mx-auto max-w-7xl">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Link href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-stone-500 transition hover:text-emerald-800">
-            <span aria-hidden="true">←</span>
-            Retour à l’accueil
-          </Link>
+            <span aria-hidden="true">{<LocalizedText text={"←"} />}</span>
+            {<LocalizedText text={" Retour à l’accueil "} />}</Link>
           <span className="hidden items-center gap-2 text-[11px] font-semibold text-stone-500 sm:inline-flex">
             <IconShieldCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-            Inscription sécurisée
-          </span>
+            {<LocalizedText text={" Inscription sécurisée "} />}</span>
         </div>
 
         <div className="grid overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white shadow-[0_24px_80px_-32px_rgba(28,54,38,0.28)] lg:min-h-[690px] lg:grid-cols-[0.86fr_1.14fr]">
@@ -113,14 +112,11 @@ function RegisterForm() {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-100">
                 <IconLeaf className="h-4 w-4" aria-hidden="true" />
-                Le marché agricole congolais
-              </span>
+                {<LocalizedText text={" Le marché agricole congolais "} />}</span>
               <h1 className="mt-7 max-w-md text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-                Connectons les récoltes aux bonnes opportunités.
-              </h1>
+                {<LocalizedText text={" Connectons les récoltes aux bonnes opportunités. "} />}</h1>
               <p className="mt-4 max-w-md text-sm leading-6 text-emerald-100/85">
-                Un espace simple pour acheter auprès des producteurs ou faire connaître vos produits partout en RDC.
-              </p>
+                {<LocalizedText text={" Un espace simple pour acheter auprès des producteurs ou faire connaître vos produits partout en RDC. "} />}</p>
             </div>
 
             <div className="mt-8 hidden gap-3 sm:grid sm:grid-cols-2 lg:mt-12 lg:grid-cols-1">
@@ -129,10 +125,9 @@ function RegisterForm() {
                   <IconLocation className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-bold">Ancré dans vos régions</p>
+                  <p className="text-xs font-bold">{<LocalizedText text={"Ancré dans vos régions"} />}</p>
                   <p className="mt-1 text-[11px] leading-5 text-emerald-100/75">
-                    Situez votre activité et vos produits en RDC.
-                  </p>
+                    {<LocalizedText text={" Situez votre activité et vos produits en RDC. "} />}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4">
@@ -140,10 +135,9 @@ function RegisterForm() {
                   <IconShieldCheck className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-bold">Un profil adapté à votre rôle</p>
+                  <p className="text-xs font-bold">{<LocalizedText text={"Un profil adapté à votre rôle"} />}</p>
                   <p className="mt-1 text-[11px] leading-5 text-emerald-100/75">
-                    Choisissez votre espace : acheteur ou agriculteur.
-                  </p>
+                    {<LocalizedText text={" Choisissez votre espace : acheteur ou agriculteur. "} />}</p>
                 </div>
               </div>
             </div>
@@ -155,8 +149,7 @@ function RegisterForm() {
                 <span className="flex-1 bg-[#ce1021]" />
               </div>
               <p className="text-[10px] font-medium tracking-wide text-emerald-100/70">
-                Pensé pour les acteurs agricoles de la RDC
-              </p>
+                {<LocalizedText text={" Pensé pour les acteurs agricoles de la RDC "} />}</p>
             </div>
           </aside>
 
@@ -167,14 +160,11 @@ function RegisterForm() {
                   <IconCheck className="h-8 w-8" aria-hidden="true" />
                 </span>
                 <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-800">
-                  Inscription terminée
-                </p>
+                  {<LocalizedText text={" Inscription terminée "} />}</p>
                 <h2 className="mt-2 text-2xl font-black tracking-tight text-stone-900 sm:text-3xl">
-                  Bienvenue, {fullName}.
-                </h2>
+                  {<LocalizedText text={" Bienvenue, "} />}{fullName}{<LocalizedText text={". "} />}</h2>
                 <p className="mt-3 max-w-sm text-sm leading-6 text-stone-500">
-                  Votre compte {selectedRole === 'SELLER' ? 'agriculteur' : 'acheteur'} est prêt. Vous allez être redirigé vers votre espace.
-                </p>
+                  {<LocalizedText text={" Votre compte "} />}{selectedRole === 'SELLER' ? 'agriculteur' : 'acheteur'} {<LocalizedText text={" est prêt. Vous allez être redirigé vers votre espace. "} />}</p>
                 <Button
                   type="button"
                   variant="primary"
@@ -184,17 +174,15 @@ function RegisterForm() {
                 >
                   {selectedRole === 'SELLER' ? 'Accéder à mon espace vendeur' : 'Explorer le catalogue'}
                 </Button>
-                <p className="mt-3 text-xs text-stone-400">Redirection en cours…</p>
+                <p className="mt-3 text-xs text-stone-400">{<LocalizedText text={"Redirection en cours…"} />}</p>
               </div>
             ) : (
               <>
                 <div className="mb-7">
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-800">
-                    Rejoindre AgroConnect
-                  </p>
+                    {<LocalizedText text={" Rejoindre AgroConnect "} />}</p>
                   <h2 className="mt-2 text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
-                    Créez votre compte
-                  </h2>
+                    {<LocalizedText text={" Créez votre compte "} />}</h2>
                 </div>
 
                 <form onSubmit={handleRegister} className="space-y-6">
@@ -207,8 +195,7 @@ function RegisterForm() {
 
                   <fieldset>
                     <legend className="mb-2.5 text-xs font-bold text-stone-800">
-                      Comment allez-vous utiliser AgroConnect ?
-                    </legend>
+                      {<LocalizedText text={" Comment allez-vous utiliser AgroConnect ? "} />}</legend>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {roleOptions.map((option) => {
                         const isSelected = selectedRole === option.role;
@@ -245,7 +232,7 @@ function RegisterForm() {
                   </fieldset>
 
                   <div>
-                    <h3 className="mb-3 text-xs font-bold text-stone-800">Vos informations</h3>
+                    <h3 className="mb-3 text-xs font-bold text-stone-800">{<LocalizedText text={"Vos informations"} />}</h3>
                     <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
                       <Input
                         label="Adresse e-mail *"
@@ -292,8 +279,7 @@ function RegisterForm() {
                       />
                       <div>
                         <label htmlFor="registration-province" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-700">
-                          Province d&apos;activité *
-                        </label>
+                          {<LocalizedText text={" Province d'activité * "} />}</label>
                         <select
                           id="registration-province"
                           value={province}
@@ -345,12 +331,10 @@ function RegisterForm() {
                         required
                       />
                       <span>
-                        J&apos;accepte les{' '}
+                        {<LocalizedText text={" J'accepte les"} />}{' '}
                         <Link href="/a-propos" className="font-bold text-emerald-800 underline underline-offset-2 hover:text-emerald-950">
-                          conditions d&apos;utilisation
-                        </Link>{' '}
-                        d&apos;AgroConnect.
-                      </span>
+                          {<LocalizedText text={" conditions d'utilisation "} />}</Link>{' '}
+                        {<LocalizedText text={" d'AgroConnect. "} />}</span>
                     </label>
 
                     <Button
@@ -361,19 +345,17 @@ function RegisterForm() {
                       disabled={!agreeTerms}
                       isLoading={isLoading}
                     >
-                      Créer mon compte
-                    </Button>
+                      {<LocalizedText text={" Créer mon compte "} />}</Button>
                   </div>
                 </form>
 
                 <div className="mt-6 border-t border-stone-100 pt-5 text-center text-xs text-stone-500">
-                  <span>Vous avez déjà un compte ? </span>
+                  <span>{<LocalizedText text={"Vous avez déjà un compte ? "} />}</span>
                   <Link
                     href={redirectPath ? `/connexion?redirect=${encodeURIComponent(redirectPath)}` : '/connexion'}
                     className="font-bold text-emerald-800 transition hover:text-emerald-950"
                   >
-                    Se connecter
-                  </Link>
+                    {<LocalizedText text={" Se connecter "} />}</Link>
                 </div>
               </>
             )}
@@ -382,8 +364,7 @@ function RegisterForm() {
 
         <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] text-stone-500">
           <IconShieldCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-          Vos informations sont utilisées pour créer et gérer votre compte AgroConnect.
-        </p>
+          {<LocalizedText text={" Vos informations sont utilisées pour créer et gérer votre compte AgroConnect. "} />}</p>
       </div>
     </section>
   );
@@ -394,8 +375,7 @@ export default function RegisterPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[60vh] items-center justify-center bg-stone-50 text-sm text-stone-600">
-          Chargement de la page d’inscription…
-        </div>
+          {<LocalizedText text={" Chargement de la page d’inscription… "} />}</div>
       }
     >
       <RegisterForm />
