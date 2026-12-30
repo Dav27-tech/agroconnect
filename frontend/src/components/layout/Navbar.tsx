@@ -6,13 +6,19 @@ import Image from 'next/image';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { IconUser, IconShoppingBag, IconPlant, IconShieldCheck } from '../ui/Icons';
+import { LanguageToggle } from '../i18n/LanguageToggle';
+import { LocalizedText } from '../i18n/LocalizedText';
+import { useLanguage } from '../../context/LanguageContext';
+import { messages } from '../../i18n/messages';
 
 export function Navbar() {
   const { user, isAuthenticated, isBuyer, isSeller, isCourier, isAdmin, isSuperAdmin, isLoading: isAuthLoading, logout } = useAuth();
   const { totalItemsCount } = useCart();
+  const { language } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const canShop = !isAuthLoading && !isAdmin && !isCourier && (!isAuthenticated || isBuyer);
+  const translateLabel = (label: string) => language === 'en' ? messages[label] ?? label : label;
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-stone-200">
@@ -38,8 +44,8 @@ export function Navbar() {
             />
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-2xl font-black tracking-tight text-emerald-900">Agro</span>
-                <span className="text-2xl font-black tracking-tight text-orange-600">Connect</span>
+                <span className="text-2xl font-black tracking-tight text-emerald-900">{<LocalizedText text={"Agro"} />}</span>
+                <span className="text-2xl font-black tracking-tight text-orange-600">{<LocalizedText text={"Connect"} />}</span>
               </div>
             </div>
           </Link>
@@ -47,21 +53,18 @@ export function Navbar() {
           {/* Navigation Links Desktop */}
           <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-stone-700">
             <Link href="/catalogue" className="hover:text-emerald-800 transition">
-              Catalogue Produits
-            </Link>
+              {<LocalizedText text={" Catalogue Produits "} />}</Link>
             <Link href="/a-propos" className="hover:text-emerald-800 transition">
-              À Propos
-            </Link>
+              {<LocalizedText text={" À Propos "} />}</Link>
             <Link href="/contact" className="hover:text-emerald-800 transition">
-              Contact & Agences
-            </Link>
+              {<LocalizedText text={" Contact & Agences "} />}</Link>
             {isSeller && (
               <Link
                 href="/vendeur/dashboard"
                 className="inline-flex items-center gap-2 rounded-xl border border-emerald-800 bg-emerald-800 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-900"
               >
                 <IconPlant className="h-4 w-4" aria-hidden="true" />
-                <span>Tableau Vendeur</span>
+                <span><LocalizedText text="Tableau Vendeur" /></span>
               </Link>
             )}
             {isCourier && (
@@ -70,7 +73,7 @@ export function Navbar() {
                 className="inline-flex items-center gap-2 rounded-xl border border-sky-800 bg-sky-800 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-sky-900"
               >
                 <IconShoppingBag className="h-4 w-4" aria-hidden="true" />
-                <span>Espace Livreur</span>
+                <span><LocalizedText text="Espace Livreur" /></span>
               </Link>
             )}
             {isAdmin && (
@@ -79,7 +82,7 @@ export function Navbar() {
                 className="inline-flex items-center gap-2 rounded-xl border border-stone-800 bg-stone-900 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-stone-800"
               >
                 <IconShieldCheck className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                <span>Tableau Admin</span>
+                <span><LocalizedText text="Tableau Admin" /></span>
               </Link>
             )}
             {isSuperAdmin && (
@@ -88,19 +91,20 @@ export function Navbar() {
                 className="inline-flex items-center gap-2 rounded-xl border border-amber-700 bg-amber-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-800"
               >
                 <IconShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>Super admin</span>
+                <span><LocalizedText text="Super admin" /></span>
               </Link>
             )}
           </nav>
 
           {/* Right Tools (Currency, Cart & Auth) */}
           <div className="hidden lg:flex items-center gap-3">
+            <LanguageToggle />
             {/* Shopping Cart Icon with Badge */}
             {canShop && (
               <Link
                 href="/panier"
                 className="relative p-2.5 rounded-xl border border-stone-200 text-stone-700 hover:text-emerald-800 hover:bg-stone-50 transition"
-                title="Mon Panier Multi-Vendeurs"
+                title={translateLabel('Mon Panier Multi-Vendeurs')}
               >
                 <IconShoppingBag className="w-5 h-5" />
                 {totalItemsCount > 0 && (
@@ -142,7 +146,7 @@ export function Navbar() {
                             key={r}
                             className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase"
                           >
-                            {r === 'SELLER'
+                            <LocalizedText text={r === 'SELLER'
                               ? 'Vendeur'
                               : r === 'BUYER'
                                 ? 'Acheteur'
@@ -152,7 +156,7 @@ export function Navbar() {
                                     ? 'Super admin'
                                     : r === 'ADMIN'
                                       ? 'Administrateur'
-                                      : r}
+                                        : r} />
                           </span>
                         ))}
                       </div>
@@ -165,8 +169,7 @@ export function Navbar() {
                         className="mx-2 my-1 flex items-center gap-2 rounded-lg bg-emerald-800 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-900"
                       >
                         <IconPlant className="h-4 w-4" aria-hidden="true" />
-                        Tableau Vendeur
-                      </Link>
+                        {<LocalizedText text={" Tableau Vendeur "} />}</Link>
                     )}
 
                     {isAdmin && (
@@ -176,8 +179,7 @@ export function Navbar() {
                         className="mx-2 my-1 flex items-center gap-2 rounded-lg bg-stone-900 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-stone-800"
                       >
                         <IconShieldCheck className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                        Tableau Admin
-                      </Link>
+                        {<LocalizedText text={" Tableau Admin "} />}</Link>
                     )}
                     {isSuperAdmin && (
                       <Link
@@ -186,8 +188,7 @@ export function Navbar() {
                         className="mx-2 my-1 flex items-center gap-2 rounded-lg bg-amber-700 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-amber-800"
                       >
                         <IconShieldCheck className="h-4 w-4" aria-hidden="true" />
-                        Espace Super Admin
-                      </Link>
+                        {<LocalizedText text={" Espace Super Admin "} />}</Link>
                     )}
                     {isCourier && (
                       <Link
@@ -195,8 +196,7 @@ export function Navbar() {
                         onClick={() => setUserDropdownOpen(false)}
                         className="mx-2 my-1 flex items-center gap-2 rounded-lg bg-sky-800 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-sky-900"
                       >
-                        Espace Livreur
-                      </Link>
+                        {<LocalizedText text={" Espace Livreur "} />}</Link>
                     )}
 
                     {isBuyer && !isAdmin && !isCourier && (
@@ -205,8 +205,7 @@ export function Navbar() {
                         onClick={() => setUserDropdownOpen(false)}
                         className="block px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition"
                       >
-                        Mes Commandes
-                      </Link>
+                        {<LocalizedText text={" Mes Commandes "} />}</Link>
                     )}
 
                     <Link
@@ -214,8 +213,7 @@ export function Navbar() {
                       onClick={() => setUserDropdownOpen(false)}
                       className="block px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition"
                     >
-                      Modifier le mot de passe
-                    </Link>
+                      {<LocalizedText text={" Modifier le mot de passe "} />}</Link>
 
                     <button
                       type="button"
@@ -225,8 +223,7 @@ export function Navbar() {
                       }}
                       className="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer border-t border-stone-100 mt-1"
                     >
-                      Déconnexion
-                    </button>
+                      {<LocalizedText text={" Déconnexion "} />}</button>
                   </div>
                 )}
               </div>
@@ -237,7 +234,7 @@ export function Navbar() {
                   className="text-xs font-bold text-stone-700 hover:text-emerald-800 px-3 py-2 rounded-lg border border-stone-200 hover:bg-stone-50 transition flex items-center gap-1.5"
                 >
                   <IconUser className="w-4 h-4 text-stone-500" />
-                  <span>Connexion</span>
+                  <span><LocalizedText text="Connexion" /></span>
                 </Link>
               </div>
             )}
@@ -260,7 +257,7 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 text-stone-600 hover:text-stone-900"
-              aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-label={translateLabel(mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu')}
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16m-7 6h7" />
@@ -272,13 +269,13 @@ export function Navbar() {
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
           <div className="lg:hidden py-4 border-t border-stone-200 flex flex-col gap-3">
+            <LanguageToggle compact />
             <Link
               href="/catalogue"
               className="text-sm font-semibold py-2 text-stone-700"
               onClick={() => setMobileMenuOpen(false)}
             >
-              Catalogue Produits
-            </Link>
+              {<LocalizedText text={" Catalogue Produits "} />}</Link>
             {isSeller && (
               <Link
                 href="/vendeur/dashboard"
@@ -286,7 +283,7 @@ export function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <IconPlant className="h-5 w-5" aria-hidden="true" />
-                <span>Tableau Vendeur</span>
+                <span>{<LocalizedText text={"Tableau Vendeur"} />}</span>
               </Link>
             )}
             {isAdmin && (
@@ -296,7 +293,7 @@ export function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <IconShieldCheck className="h-5 w-5 text-amber-300" aria-hidden="true" />
-                <span>Tableau Admin</span>
+                <span>{<LocalizedText text={"Tableau Admin"} />}</span>
               </Link>
             )}
             {isSuperAdmin && (
@@ -306,7 +303,7 @@ export function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <IconShieldCheck className="h-5 w-5" aria-hidden="true" />
-                <span>Espace Super Admin</span>
+                <span>{<LocalizedText text={"Espace Super Admin"} />}</span>
               </Link>
             )}
             {isCourier && (
@@ -316,7 +313,7 @@ export function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <IconShoppingBag className="h-5 w-5" aria-hidden="true" />
-                <span>Espace Livreur</span>
+                <span>{<LocalizedText text={"Espace Livreur"} />}</span>
               </Link>
             )}
             {canShop && (
@@ -325,7 +322,7 @@ export function Navbar() {
                 className="text-sm font-semibold py-2 text-stone-700 flex items-center justify-between"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span>Mon Panier</span>
+                <span>{<LocalizedText text={"Mon Panier"} />}</span>
                 {totalItemsCount > 0 && (
                   <span className="bg-orange-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                     {totalItemsCount}
@@ -339,8 +336,7 @@ export function Navbar() {
                 className="text-sm font-semibold py-2 text-stone-700"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Mes Commandes
-              </Link>
+                {<LocalizedText text={" Mes Commandes "} />}</Link>
             )}
             {isAuthenticated && (
               <Link
@@ -348,23 +344,20 @@ export function Navbar() {
                 className="text-sm font-semibold py-2 text-stone-700"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Modifier le mot de passe
-              </Link>
+                {<LocalizedText text={" Modifier le mot de passe "} />}</Link>
             )}
             <Link
               href="/a-propos"
               className="text-sm font-semibold py-2 text-stone-700"
               onClick={() => setMobileMenuOpen(false)}
             >
-              À Propos
-            </Link>
+              {<LocalizedText text={" À Propos "} />}</Link>
             <Link
               href="/contact"
               className="text-sm font-semibold py-2 text-stone-700"
               onClick={() => setMobileMenuOpen(false)}
             >
-              Contact & Support
-            </Link>
+              {<LocalizedText text={" Contact & Support "} />}</Link>
 
             <div className="pt-2 flex gap-2">
               {isAuthenticated ? (
@@ -376,8 +369,7 @@ export function Navbar() {
                   }}
                   className="w-full text-center py-2 text-xs font-bold bg-red-50 text-red-700 rounded-lg"
                 >
-                  Déconnexion ({user?.fullName.split(' ')[0]})
-                </button>
+                  {<LocalizedText text={" Déconnexion ("} />}{user?.fullName.split(' ')[0]}{<LocalizedText text={") "} />}</button>
               ) : (
                 <>
                   <Link
@@ -385,8 +377,7 @@ export function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex-1 text-center py-2 text-xs font-bold bg-stone-100 text-stone-800 rounded-lg"
                   >
-                    Connexion
-                  </Link>
+                    {<LocalizedText text={" Connexion "} />}</Link>
                 </>
               )}
             </div>
