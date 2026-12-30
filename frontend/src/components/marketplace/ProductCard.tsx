@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React from 'react';
 import Link from 'next/link';
@@ -40,12 +41,11 @@ export function ProductCard({ offer }: ProductCardProps) {
         <span
           className={`absolute left-3 top-3 rounded-md border px-2 py-1 text-[10px] font-bold shadow-sm backdrop-blur-md ${sellerInfo.badgeClass}`}
         >
-          {sellerInfo.label}
+          <LocalizedText text={sellerInfo.label} />
         </span>
         {offer.isFeatured && (
           <span className="absolute right-3 top-3 rounded-md bg-amber-400 px-2 py-1 text-[10px] font-bold text-amber-950">
-            À la une
-          </span>
+            {<LocalizedText text={" À la une "} />}</span>
         )}
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-md bg-stone-900/80 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-md">
           <IconLocation className="h-3 w-3" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function ProductCard({ offer }: ProductCardProps) {
 
       <div className="flex flex-1 flex-col p-4">
         <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-medium text-stone-500">
-          <span className="truncate">{offer.categoryName}</span>
+          <span className="truncate">{<LocalizedText text={offer.categoryName} />}</span>
           {offer.qualityGrade && <span className="shrink-0 text-emerald-700">{offer.qualityGrade}</span>}
         </div>
 
@@ -70,13 +70,13 @@ export function ProductCard({ offer }: ProductCardProps) {
           className="mb-3 block truncate text-xs font-medium text-stone-600 transition hover:text-emerald-800"
         >
           {offer.sellerName}
-          {offer.originCity ? <span className="text-stone-400"> · {offer.originCity}</span> : null}
+          {offer.originCity ? <span className="text-stone-400"> {<LocalizedText text={" · "} />}{offer.originCity}</span> : null}
         </Link>
 
         <div className="mt-auto">
           <div className="mb-3 flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2 text-xs">
             <span className="font-medium text-stone-500">
-              {offer.isAvailable && offer.stockQuantity > 0 ? 'Disponible' : 'Stock épuisé'}
+              <LocalizedText text={offer.isAvailable && offer.stockQuantity > 0 ? 'Disponible' : 'Stock épuisé'} />
             </span>
             <span className={`font-bold ${offer.isAvailable && offer.stockQuantity > 0 ? 'text-emerald-800' : 'text-stone-500'}`}>
               {offer.stockQuantity} {offer.unit}
@@ -85,13 +85,13 @@ export function ProductCard({ offer }: ProductCardProps) {
 
           <div className="mb-3 space-y-1.5 border-t border-stone-100 pt-3">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] font-medium text-stone-500">Prix unitaire</span>
+              <span className="text-[11px] font-medium text-stone-500">{<LocalizedText text={"Prix unitaire"} />}</span>
               <span className="text-sm font-black text-stone-900">{retailPrice}</span>
             </div>
             {wholesalePrice && offer.wholesaleMinQuantity && (
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[11px] font-medium text-emerald-800">
-                  Prix quantité · dès {offer.wholesaleMinQuantity}
+                  {<LocalizedText text={" Prix quantité · dès "} />}{offer.wholesaleMinQuantity}
                 </span>
                 <span className="text-xs font-bold text-emerald-800">{wholesalePrice}</span>
               </div>
@@ -103,8 +103,7 @@ export function ProductCard({ offer }: ProductCardProps) {
               href={`/produits/${offer.productId}`}
               className="flex w-full items-center justify-center rounded-xl bg-emerald-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
             >
-              Voir le produit
-            </Link>
+              {<LocalizedText text={" Voir le produit "} />}</Link>
           </div>
         </div>
       </div>

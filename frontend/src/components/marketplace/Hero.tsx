@@ -1,13 +1,17 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { DRC_PROVINCES } from '../../constants/drc';
 import { IconCheck, IconLocation, IconSearch } from '../ui/Icons';
+import { useLanguage } from '../../context/LanguageContext';
+import { messages } from '../../i18n/messages';
 
 export function Hero() {
   const router = useRouter();
+  const { language } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProvince, setSelectedProvince] = useState('');
 
@@ -24,7 +28,7 @@ export function Hero() {
     <section className="relative isolate min-h-[620px] overflow-hidden border-b border-stone-200 bg-emerald-950 sm:min-h-[660px]">
       <Image
         src="https://images.unsplash.com/photo-1687422809617-a7d97879b3b0?auto=format&fit=crop&w=2400&q=85"
-        alt="Vendeur devant son étal de fruits sur un marché africain"
+        alt={language === 'en' ? messages['Vendeur devant son étal de fruits sur un marché africain'] : 'Vendeur devant son étal de fruits sur un marché africain'}
         fill
         priority
         sizes="100vw"
@@ -41,16 +45,13 @@ export function Hero() {
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-stone-900 tracking-tight leading-[1.1] mb-6">
-              Connecter l&apos;agriculture congolaise,{' '}
+              {<LocalizedText text={" Connecter l'agriculture congolaise,"} />}{' '}
               <span className="text-emerald-800">
-                du champ à la ville.
-              </span>
+                {<LocalizedText text={" du champ à la ville. "} />}</span>
             </h1>
 
             <p className="text-lg text-stone-600 mb-8 leading-relaxed max-w-2xl font-normal">
-              AgroConnect relie les agriculteurs vendeurs aux acheteurs à travers les 26 provinces de la RDC.
-              Consultez le catalogue et les prix en francs congolais.
-            </p>
+              {<LocalizedText text={" AgroConnect relie les agriculteurs vendeurs aux acheteurs à travers les 26 provinces de la RDC. Consultez le catalogue et les prix en francs congolais. "} />}</p>
 
             {/* Quick Search Form */}
             <form
@@ -61,7 +62,7 @@ export function Hero() {
                 <IconSearch className="w-5 h-5 text-stone-400 shrink-0" aria-hidden="true" />
                 <input
                   type="text"
-                  placeholder="Manioc doux, maïs, haricot, semences..."
+                  placeholder={language === 'en' ? messages['Manioc doux, maïs, haricot, semences...'] : 'Manioc doux, maïs, haricot, semences...'}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full text-sm text-stone-800 placeholder-stone-400 outline-none bg-transparent"
@@ -75,7 +76,7 @@ export function Hero() {
                   onChange={(e) => setSelectedProvince(e.target.value)}
                   className="text-sm text-stone-700 bg-transparent outline-none cursor-pointer"
                 >
-                  <option value="">Toutes provinces (26)</option>
+                  <option value="">{<LocalizedText text={"Toutes provinces (26)"} />}</option>
                   {DRC_PROVINCES.map((p) => (
                     <option key={p} value={p}>
                       {p}
@@ -87,23 +88,22 @@ export function Hero() {
                 type="submit"
                 className="bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition cursor-pointer"
               >
-                Rechercher
-              </button>
+                {<LocalizedText text={" Rechercher "} />}</button>
             </form>
 
             {/* Trust Points */}
             <div className="flex flex-wrap items-center gap-6 text-xs text-stone-600 font-medium">
               <div className="flex items-center gap-2">
                 <IconCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Intermédiaire neutre garanti</span>
+                <span>{<LocalizedText text={"Intermédiaire neutre garanti"} />}</span>
               </div>
               <div className="flex items-center gap-2">
                 <IconCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Stock unique et prix par quantité</span>
+                <span>{<LocalizedText text={"Stock unique et prix par quantité"} />}</span>
               </div>
               <div className="flex items-center gap-2">
                 <IconCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Prix affichés en CDF</span>
+                <span>{<LocalizedText text={"Prix affichés en CDF"} />}</span>
               </div>
             </div>
           </div>
