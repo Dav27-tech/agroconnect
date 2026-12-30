@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -60,7 +61,7 @@ export default function ChangePasswordPage() {
   if (isLoading || !isAuthenticated || !user) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-stone-50 px-4">
-        <p role="status" className="text-sm font-medium text-stone-600">Vérification de votre session…</p>
+        <p role="status" className="text-sm font-medium text-stone-600">{<LocalizedText text={"Vérification de votre session…"} />}</p>
       </main>
     );
   }
@@ -76,8 +77,8 @@ export default function ChangePasswordPage() {
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800">
               <IconCheck className="h-7 w-7" aria-hidden="true" />
             </span>
-            <h1 className="mt-5 text-2xl font-black tracking-tight text-stone-900">Mot de passe modifié</h1>
-            <p className="mt-2 text-sm text-stone-500">Votre compte est sécurisé. Redirection vers votre espace…</p>
+            <h1 className="mt-5 text-2xl font-black tracking-tight text-stone-900">{<LocalizedText text={"Mot de passe modifié"} />}</h1>
+            <p className="mt-2 text-sm text-stone-500">{<LocalizedText text={"Votre compte est sécurisé. Redirection vers votre espace…"} />}</p>
           </div>
         ) : (
           <>
@@ -85,11 +86,9 @@ export default function ChangePasswordPage() {
               <IconShieldCheck className="h-6 w-6" aria-hidden="true" />
             </span>
             <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-800">
-              Sécurité du compte
-            </p>
+              {<LocalizedText text={" Sécurité du compte "} />}</p>
             <h1 className="mt-2 text-2xl font-black tracking-tight text-stone-950 sm:text-3xl">
-              Modifier le mot de passe
-            </h1>
+              {<LocalizedText text={" Modifier le mot de passe "} />}</h1>
             <p className="mt-2 text-sm leading-6 text-stone-500">
               {user.mustChangePassword
                 ? 'Pour protéger votre compte, choisissez un nouveau mot de passe avant de continuer.'
@@ -142,15 +141,13 @@ export default function ChangePasswordPage() {
                 }
               />
               <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={isSaving}>
-                Enregistrer le nouveau mot de passe
-              </Button>
+                {<LocalizedText text={" Enregistrer le nouveau mot de passe "} />}</Button>
             </form>
 
             {!user.mustChangePassword && (
               <div className="mt-5 text-center">
                 <Link href={getUserHome(user.roles)} className="text-xs font-bold text-emerald-800 hover:underline">
-                  Annuler et retourner à mon espace
-                </Link>
+                  {<LocalizedText text={" Annuler et retourner à mon espace "} />}</Link>
               </div>
             )}
           </>

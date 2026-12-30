@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
@@ -58,11 +59,9 @@ function LoginForm() {
     <div className="min-h-screen bg-stone-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <h1 className="text-center text-2xl font-black tracking-tight text-stone-900">
-          Connexion à votre espace
-        </h1>
+          {<LocalizedText text={" Connexion à votre espace "} />}</h1>
         <p className="mt-2 text-center text-xs text-stone-600 font-medium">
-          Accédez à vos commandes ou à votre espace agriculteur
-        </p>
+          {<LocalizedText text={" Accédez à vos commandes ou à votre espace agriculteur "} />}</p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
@@ -72,10 +71,9 @@ function LoginForm() {
               <span className="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
                 <IconCheck className="w-7 h-7" aria-hidden="true" />
               </span>
-              <h3 className="text-lg font-bold text-emerald-950">Connexion Réussie !</h3>
+              <h3 className="text-lg font-bold text-emerald-950">{<LocalizedText text={"Connexion Réussie !"} />}</h3>
               <p className="text-xs text-emerald-800">
-                Bienvenue sur AgroConnect RDC. Redirection en cours...
-              </p>
+                {<LocalizedText text={" Bienvenue sur AgroConnect RDC. Redirection en cours... "} />}</p>
             </div>
           ) : (
             <form onSubmit={handleLogin} className="space-y-5">
@@ -125,11 +123,10 @@ function LoginForm() {
               <div className="flex items-center justify-between text-xs">
                 <label className="flex items-center gap-2 cursor-pointer text-stone-600">
                   <input type="checkbox" className="rounded text-emerald-800 focus:ring-emerald-700" defaultChecked />
-                  <span>Se souvenir de moi</span>
+                  <span>{<LocalizedText text={"Se souvenir de moi"} />}</span>
                 </label>
                 <Link href="/contact" className="text-emerald-800 hover:text-emerald-900 font-bold">
-                  Mot de passe oublié ?
-                </Link>
+                  {<LocalizedText text={" Mot de passe oublié ? "} />}</Link>
               </div>
 
               <Button
@@ -139,25 +136,23 @@ function LoginForm() {
                 className="w-full cursor-pointer"
                 isLoading={isLoading}
               >
-                Se connecter
-              </Button>
+                {<LocalizedText text={" Se connecter "} />}</Button>
             </form>
           )}
 
           <div className="mt-6 pt-6 border-t border-stone-100 text-center text-xs text-stone-500">
-            <span>Vous n&apos;avez pas encore de compte ? </span>
+            <span>{<LocalizedText text={"Vous n'avez pas encore de compte ? "} />}</span>
             <Link
               href={redirectPath ? `/inscription?redirect=${encodeURIComponent(redirectPath)}` : '/inscription'}
               className="text-orange-600 hover:text-orange-700 font-bold"
             >
-              Créer un compte
-            </Link>
+              {<LocalizedText text={" Créer un compte "} />}</Link>
           </div>
         </div>
 
         <div className="mt-6 text-center text-xs text-stone-400 flex items-center justify-center gap-2">
           <IconShieldCheck className="w-4 h-4 text-emerald-700" />
-          <span>Plateforme sécurisée • RDC République Démocratique du Congo</span>
+          <span>{<LocalizedText text={"Plateforme sécurisée • RDC République Démocratique du Congo"} />}</span>
         </div>
       </div>
     </div>
@@ -169,8 +164,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-stone-50 text-sm text-stone-600">
-          Chargement de la page de connexion…
-        </div>
+          {<LocalizedText text={" Chargement de la page de connexion… "} />}</div>
       }
     >
       <LoginForm />
