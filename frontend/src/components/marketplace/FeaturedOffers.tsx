@@ -1,4 +1,7 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
+import { useLanguage } from '../../context/LanguageContext';
+import { messages } from '../../i18n/messages';
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -9,6 +12,8 @@ import { SellerOfferItem } from '../../types';
 import { useRealtime } from '../../context/RealtimeContext';
 
 export function FeaturedOffers() {
+  const { language } = useLanguage();
+  const localized = (text: string) => language === 'en' ? messages[text] ?? text : text;
   const socket = useRealtime();
   const [offers, setOffers] = useState<SellerOfferItem[]>([]);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -128,24 +133,21 @@ export function FeaturedOffers() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 md:flex-row md:items-end">
           <div>
-            <span className="ac-eyebrow">Offres à la une</span>
+            <span className="ac-eyebrow">{<LocalizedText text={"Offres à la une"} />}</span>
             <h2 className="text-3xl font-black text-stone-900 mt-3">
-              Les offres mises en avant par les vendeurs
-            </h2>
+              {<LocalizedText text={" Les offres mises en avant par les vendeurs "} />}</h2>
             <p className="text-sm text-stone-600 mt-2 max-w-2xl leading-relaxed">
-              Découvrez les produits disponibles et commandez directement auprès des vendeurs. Tous les prix sont en CDF.
-            </p>
+              {<LocalizedText text={" Découvrez les produits disponibles et commandez directement auprès des vendeurs. Tous les prix sont en CDF. "} />}</p>
           </div>
           {offers.length > 0 && (
             <div className="flex shrink-0 items-center gap-2 self-end md:self-auto">
               <span className="mr-1 hidden text-xs font-medium text-stone-500 sm:inline">
-                Faire défiler
-              </span>
+                {<LocalizedText text={" Faire défiler "} />}</span>
               <button
                 type="button"
                 onClick={() => scrollOffers(-1)}
                 disabled={!canScrollPrev}
-                aria-label="Afficher les offres précédentes"
+                aria-label={localized('Afficher les offres précédentes')}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <IconChevronRight className="h-4 w-4 rotate-180" aria-hidden="true" />
@@ -154,7 +156,7 @@ export function FeaturedOffers() {
                 type="button"
                 onClick={() => scrollOffers(1)}
                 disabled={!canScrollNext}
-                aria-label="Afficher les offres suivantes"
+                aria-label={localized('Afficher les offres suivantes')}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <IconChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -169,8 +171,8 @@ export function FeaturedOffers() {
             onScroll={updateScrollControls}
             tabIndex={0}
             role="region"
-            aria-roledescription="carrousel"
-            aria-label="Offres mises en avant"
+            aria-roledescription={language === 'en' ? 'carousel' : 'carrousel'}
+            aria-label={localized('Offres mises en avant')}
             className="featured-offers-track flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pb-3 focus-visible:rounded-xl focus-visible:outline-2 focus-visible:outline-emerald-700 sm:gap-5"
           >
             {offers.map((offer) => (
@@ -184,8 +186,7 @@ export function FeaturedOffers() {
           </div>
         ) : (
           <p className="py-8 text-center text-sm text-stone-500">
-            Les offres mises en avant apparaîtront ici.
-          </p>
+            {<LocalizedText text={" Les offres mises en avant apparaîtront ici. "} />}</p>
         )}
 
         <div className="mt-8 text-center">
@@ -193,8 +194,7 @@ export function FeaturedOffers() {
             href="/catalogue"
             className="inline-flex items-center gap-1 text-sm font-bold text-emerald-800 hover:text-emerald-700"
           >
-            Voir le catalogue complet
-            <IconChevronRight className="w-4 h-4" />
+            {<LocalizedText text={" Voir le catalogue complet "} />}<IconChevronRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

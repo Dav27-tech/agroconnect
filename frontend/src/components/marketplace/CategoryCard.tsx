@@ -1,3 +1,4 @@
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 import React from 'react';
 import Link from 'next/link';
 import { Category } from '../../types';
@@ -19,11 +20,10 @@ export function CategoryCard({ category }: CategoryCardProps) {
             <IconCategory name={category.icon} className="w-6 h-6" />
           </span>
           <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">
-            {category.itemCount} offres
-          </span>
+            {category.itemCount} {<LocalizedText text={" offres "} />}</span>
         </div>
         <h4 className="text-base font-bold text-stone-900 group-hover:text-emerald-800 transition mb-1">
-          {category.name}
+          {<LocalizedText text={category.name} />}
         </h4>
         <p className="text-xs text-stone-500 leading-relaxed line-clamp-2">
           {category.description}
@@ -31,7 +31,7 @@ export function CategoryCard({ category }: CategoryCardProps) {
       </div>
 
       <div className="pt-4 flex items-center text-xs font-bold text-emerald-700 gap-1 group-hover:translate-x-1 transition-transform">
-        <span>Parcourir</span>
+        <span>{<LocalizedText text={"Parcourir"} />}</span>
         <IconChevronRight className="w-4 h-4" />
       </div>
     </Link>

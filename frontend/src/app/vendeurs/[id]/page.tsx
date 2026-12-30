@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { useMemo, useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
@@ -47,7 +48,7 @@ export default function SellerProfilePage() {
   }, [offers, seller, sellerId]);
 
   if (loading) {
-    return <p className="p-12 text-center text-sm text-stone-500">Chargement du vendeur...</p>;
+    return <p className="p-12 text-center text-sm text-stone-500">{<LocalizedText text={"Chargement du vendeur..."} />}</p>;
   }
 
   if (!seller) {
@@ -90,13 +91,12 @@ export default function SellerProfilePage() {
                 <div>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className={`text-xs font-bold px-2.5 py-0.5 rounded-md border ${sellerInfo.badgeClass}`}>
-                      {sellerInfo.label}
+                      {<LocalizedText text={sellerInfo.label} />}
                     </span>
                     {seller.verificationStatus === 'VERIFIED' && (
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
                         <IconShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                        Identité & Registre Vérifiés
-                      </span>
+                        {<LocalizedText text={" Identité & Registre Vérifiés "} />}</span>
                     )}
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-black text-stone-900">
@@ -104,13 +104,13 @@ export default function SellerProfilePage() {
                   </h1>
                   <p className="text-xs sm:text-sm text-stone-500 flex items-center gap-1 mt-1 font-medium">
                     <IconLocation className="w-4 h-4 text-stone-400" />
-                    <span>{seller.address || seller.city}, {seller.city} ({seller.province}, RDC)</span>
+                    <span>{seller.address || seller.city}{<LocalizedText text={", "} />}{seller.city} {<LocalizedText text={" ("} />}{seller.province}{<LocalizedText text={", RDC)"} />}</span>
                   </p>
                 </div>
               </div>
 
               <p className="text-sm font-semibold text-stone-700 self-start sm:self-auto">
-                {sellerOffers.length} offre{sellerOffers.length === 1 ? '' : 's'} active{sellerOffers.length === 1 ? '' : 's'}
+                {sellerOffers.length} {<LocalizedText text={" offre"} />}{sellerOffers.length === 1 ? '' : 's'} {<LocalizedText text={" active"} />}{sellerOffers.length === 1 ? '' : 's'}
               </p>
             </div>
 
@@ -118,15 +118,14 @@ export default function SellerProfilePage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-6 border-t border-stone-100">
               <div className="lg:col-span-2">
                 <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider mb-2">
-                  À Propos de cette Exploitation / Entreprise
-                </h3>
+                  {<LocalizedText text={" À Propos de cette Exploitation / Entreprise "} />}</h3>
                 <p className="text-sm text-stone-600 leading-relaxed font-normal mb-6">
                   {seller.description}
                 </p>
 
                 {seller.services && seller.services.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">Services</h4>
+                    <h4 className="text-xs font-bold text-stone-700 uppercase tracking-wider mb-2">{<LocalizedText text={"Services"} />}</h4>
                     <ul className="space-y-1 text-sm text-stone-600">
                       {seller.services.map((service) => <li key={service.id}>{service.title}</li>)}
                     </ul>
@@ -136,20 +135,19 @@ export default function SellerProfilePage() {
 
               {/* Direct Inquiries & Contact Note */}
               <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200/80 space-y-3 text-xs">
-                <h4 className="font-bold text-stone-900 text-sm">Informations Commerciales</h4>
+                <h4 className="font-bold text-stone-900 text-sm">{<LocalizedText text={"Informations Commerciales"} />}</h4>
                 {seller.phone && (
                   <div className="flex items-center gap-2 text-stone-600">
                     <IconPhone className="w-4 h-4 text-emerald-800" />
-                    <span>Support commande : {seller.phone}</span>
+                    <span>{<LocalizedText text={"Support commande : "} />}{seller.phone}</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-stone-600">
                   <IconBuilding className="w-4 h-4 text-emerald-800" />
-                  <span>Localisation dépôt : {seller.city}</span>
+                  <span>{<LocalizedText text={"Localisation dépôt : "} />}{seller.city}</span>
                 </div>
                 <p className="text-[11px] text-stone-400 pt-2 border-t border-stone-200 leading-relaxed">
-                  Le règlement s’effectue en CDF directement auprès du livreur lors de la remise de la commande.
-                </p>
+                  {<LocalizedText text={" Le règlement s’effectue en CDF directement auprès du livreur lors de la remise de la commande. "} />}</p>
               </div>
             </div>
           </div>
@@ -160,11 +158,9 @@ export default function SellerProfilePage() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-2xl font-black text-stone-900">
-                Offres Actives de {seller.businessName} ({sellerOffers.length})
-              </h2>
+                {<LocalizedText text={" Offres Actives de "} />}{seller.businessName} {<LocalizedText text={" ("} />}{sellerOffers.length}{<LocalizedText text={") "} />}</h2>
               <p className="text-xs text-stone-500">
-                Stocks réels disponibles à l&apos;expédition depuis {seller.city} ({seller.province}).
-              </p>
+                {<LocalizedText text={" Stocks réels disponibles à l'expédition depuis "} />}{seller.city} {<LocalizedText text={" ("} />}{seller.province}{<LocalizedText text={"). "} />}</p>
             </div>
           </div>
 
