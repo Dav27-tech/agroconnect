@@ -32,8 +32,10 @@ function request(method, url, body = null, headers = {}) {
     let responseBody = null;
 
     const mockRes = {
+      statusCode: 200,
       status(code) {
         statusCode = code;
+        this.statusCode = code;
         return this;
       },
       setHeader(k, v) {
@@ -1045,7 +1047,7 @@ async function runBusinessRuleTests() {
   const mismatchedCollection = await request(
     'POST',
     `/api/v1/deliveries/${deliveryId}/collection`,
-    { method: 'CASH', amountCdf: persistedSubOrder.subtotalCdf + 1 },
+    { method: 'CASH', amountCdf: persistedSubOrder.totalAmountCdf + 1 },
     { authorization: `Bearer ${courierToken}`, 'content-type': 'application/json' }
   );
   assert(
@@ -1055,10 +1057,15 @@ async function runBusinessRuleTests() {
   const collectionRes = await request(
     'POST',
     `/api/v1/deliveries/${deliveryId}/collection`,
-    { method: 'CASH', amountCdf: persistedSubOrder.subtotalCdf },
+    { method: 'CASH', amountCdf: persistedSubOrder.totalAmountCdf },
     { authorization: `Bearer ${courierToken}`, 'content-type': 'application/json' }
   );
-  assert(collectionRes.status === 200, 'Le livreur doit confirmer la livraison et la collecte exacte');
+  assert(
+    collectionRes.status === 200 &&
+    collectionRes.body.data.status === 'DELIVERED' &&
+    collectionRes.body.data.amountCdf === persistedSubOrder.totalAmountCdf,
+    `Le livreur doit confirmer la livraison et la collecte exacte (reçu: ${collectionRes.status}, ${JSON.stringify(collectionRes.body)})`
+  );
   const earlySellerConfirmation = await request(
     'POST',
     `/api/v1/orders/suborder/${persistedSubOrder.id}/confirm-payout`,
@@ -1069,7 +1076,7 @@ async function runBusinessRuleTests() {
   const mismatchedDeposit = await request(
     'POST',
     `/api/v1/deliveries/${deliveryId}/platform-deposit`,
-    { amountCdf: persistedSubOrder.subtotalCdf + 1 },
+    { amountCdf: persistedSubOrder.totalAmountCdf + 1 },
     { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' }
   );
   assert(
@@ -1079,7 +1086,7 @@ async function runBusinessRuleTests() {
   const depositRes = await request(
     'POST',
     `/api/v1/deliveries/${deliveryId}/platform-deposit`,
-    { amountCdf: persistedSubOrder.subtotalCdf },
+    { amountCdf: persistedSubOrder.totalAmountCdf },
     { authorization: `Bearer ${adminToken}`, 'content-type': 'application/json' }
   );
   assert(depositRes.status === 200, 'L’administration doit rapprocher la remise exacte du livreur');
