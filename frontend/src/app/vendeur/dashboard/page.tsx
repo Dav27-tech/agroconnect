@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { useState, useEffect, useCallback, startTransition } from 'react';
 import Link from 'next/link';
@@ -30,6 +31,8 @@ import {
 import { api } from '../../../services/api';
 import { DRC_PROVINCES } from '../../../constants/drc';
 import { useRealtime } from '../../../context/RealtimeContext';
+import { useLanguage } from '../../../context/LanguageContext';
+import { messages } from '../../../i18n/messages';
 
 const orderStatusLabels: Record<SubOrderStatus, string> = {
   PENDING: 'À confirmer',
@@ -66,16 +69,17 @@ const verificationLabels: Record<string, string> = {
   REJECTED: 'Profil refusé',
 };
 
-function formatOrderDate(value?: string | null): string | null {
+function formatOrderDate(value: string | null | undefined, language: 'fr' | 'en'): string | null {
   if (!value) return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? null
-    : date.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+    : date.toLocaleString(language === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export default function SellerDashboardPage() {
   const socket = useRealtime();
+  const { language } = useLanguage();
   const { user, isLoading: isAuthLoading, isSeller } = useAuth();
   const router = useRouter();
   const sellerId = user?.sellerId;
@@ -253,7 +257,7 @@ export default function SellerDashboardPage() {
       setMvtNotes('');
       await loadSellerData();
     } catch (err) {
-      notify(`Erreur : ${(err as Error).message}`, 'error');
+      notify(language === 'en' ? `Error: ${(err as Error).message}` : `Erreur : ${(err as Error).message}`, 'error');
     } finally {
       setIsSubmittingMvt(false);
     }
@@ -264,10 +268,12 @@ export default function SellerDashboardPage() {
     setUpdatingSubOrderId(subOrderId);
     try {
       await api.orders.updateSubOrderStatus(subOrderId, newStatus);
-      notify(`Commande mise à jour : ${orderStatusLabels[newStatus]}.`);
+      notify(language === 'en'
+        ? `Order updated: ${messages[orderStatusLabels[newStatus]] ?? orderStatusLabels[newStatus]}.`
+        : `Commande mise à jour : ${orderStatusLabels[newStatus]}.`);
       await loadSellerData();
     } catch (err) {
-      notify(`Erreur : ${(err as Error).message}`, 'error');
+      notify(language === 'en' ? `Error: ${(err as Error).message}` : `Erreur : ${(err as Error).message}`, 'error');
     } finally {
       setUpdatingSubOrderId(null);
     }
@@ -328,7 +334,9 @@ export default function SellerDashboardPage() {
       setImageInputKey((current) => current + 1);
       await loadSellerData();
     } catch (err) {
-      notify(`Erreur lors de la création de l'offre : ${(err as Error).message}`, 'error');
+      notify(language === 'en'
+        ? `Error creating offer: ${(err as Error).message}`
+        : `Erreur lors de la création de l'offre : ${(err as Error).message}`, 'error');
     } finally {
       setIsCreatingOffer(false);
     }
@@ -342,7 +350,7 @@ export default function SellerDashboardPage() {
       await api.sellers.updateProfile(sellerId, { phoneNumber: profilePhone.trim() });
       notify('Coordonnée de règlement externe mise à jour.');
     } catch (error) {
-      notify(`Erreur : ${(error as Error).message}`, 'error');
+      notify(language === 'en' ? `Error: ${(error as Error).message}` : `Erreur : ${(error as Error).message}`, 'error');
     } finally {
       setIsSavingPhone(false);
     }
@@ -355,16 +363,18 @@ export default function SellerDashboardPage() {
       notify('Réception du règlement confirmée.');
       await loadSellerData();
     } catch (error) {
-      notify(`Confirmation impossible : ${(error as Error).message}`, 'error');
+      notify(language === 'en'
+        ? `Unable to confirm: ${(error as Error).message}`
+        : `Confirmation impossible : ${(error as Error).message}`, 'error');
     } finally {
       setConfirmingPayoutId(null);
     }
   };
 
   const handleDeleteOffer = async (offer: SellerOfferItem) => {
-    const confirmed = window.confirm(
-      `Supprimer l’offre « ${offer.productName} » du catalogue ? Elle ne sera plus visible par les acheteurs.`
-    );
+    const confirmed = window.confirm(language === 'en'
+      ? `Remove "${offer.productName}" from the catalog? Buyers will no longer see it.`
+      : `Supprimer l’offre « ${offer.productName} » du catalogue ? Elle ne sera plus visible par les acheteurs.`);
     if (!confirmed) return;
 
     setIsDeletingOfferId(offer.id);
@@ -374,7 +384,9 @@ export default function SellerDashboardPage() {
       if (mvtOfferId === offer.id) setMvtOfferId('');
       notify('Offre supprimée du catalogue.');
     } catch (error) {
-      notify(`Erreur lors de la suppression : ${(error as Error).message}`, 'error');
+      notify(language === 'en'
+        ? `Error removing offer: ${(error as Error).message}`
+        : `Erreur lors de la suppression : ${(error as Error).message}`, 'error');
     } finally {
       setIsDeletingOfferId(null);
     }
@@ -391,7 +403,9 @@ export default function SellerDashboardPage() {
       );
       await loadSellerData();
     } catch (error) {
-      notify(`Erreur lors de la mise à jour : ${(error as Error).message}`, 'error');
+      notify(language === 'en'
+        ? `Error updating offer: ${(error as Error).message}`
+        : `Erreur lors de la mise à jour : ${(error as Error).message}`, 'error');
     } finally {
       setUpdatingFeaturedId(null);
     }
@@ -457,8 +471,8 @@ export default function SellerDashboardPage() {
         <div role="status" className="flex items-center gap-4 rounded-2xl border border-stone-200 bg-white px-6 py-5 shadow-sm">
           <span className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-800" />
           <span>
-            <span className="block text-sm font-bold text-stone-900">Vérification de votre accès</span>
-            <span className="mt-1 block text-xs text-stone-500">Ouverture de l’espace vendeur…</span>
+            <span className="block text-sm font-bold text-stone-900">{<LocalizedText text={"Vérification de votre accès"} />}</span>
+            <span className="mt-1 block text-xs text-stone-500">{<LocalizedText text={"Ouverture de l’espace vendeur…"} />}</span>
           </span>
         </div>
       </main>
@@ -475,7 +489,7 @@ export default function SellerDashboardPage() {
           </div>
           <div className="h-20 rounded-2xl bg-white" />
         </div>
-        <p role="status" className="mt-6 text-center text-xs font-medium text-stone-500">Chargement de vos offres et commandes…</p>
+        <p role="status" className="mt-6 text-center text-xs font-medium text-stone-500">{<LocalizedText text={"Chargement de vos offres et commandes…"} />}</p>
       </main>
     );
   }
@@ -495,7 +509,7 @@ export default function SellerDashboardPage() {
                 : 'border-amber-200 bg-amber-50 text-amber-900'
           }`}>
             <IconShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {sellerVerificationStatus ? verificationLabels[sellerVerificationStatus] ?? sellerVerificationStatus : 'Profil vendeur'}
+            <LocalizedText text={sellerVerificationStatus ? verificationLabels[sellerVerificationStatus] ?? sellerVerificationStatus : 'Profil vendeur'} />
           </span>
         }
         actions={sellerVerificationStatus === 'VERIFIED' ? (
@@ -505,25 +519,23 @@ export default function SellerDashboardPage() {
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-900"
           >
             <IconPlus className="h-4 w-4" aria-hidden="true" />
-            Publier une offre
-          </button>
+            {<LocalizedText text={" Publier une offre "} />}</button>
         ) : undefined}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         {sellerVerificationStatus && sellerVerificationStatus !== 'VERIFIED' && (
           <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            {sellerVerificationStatus === 'REJECTED'
+            <LocalizedText text={sellerVerificationStatus === 'REJECTED'
               ? 'Votre profil vendeur a été refusé. Contactez l’assistance pour obtenir plus d’informations.'
-              : 'Votre profil vendeur est en cours de vérification. La publication d’offres sera disponible après validation.'}
+              : 'Votre profil vendeur est en cours de vérification. La publication d’offres sera disponible après validation.'} />
           </div>
         )}
         {pageError && (
           <div role="alert" className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            <span>Erreur de chargement : {pageError}</span>
+            <span>{<LocalizedText text={"Erreur de chargement : "} />}{pageError}</span>
             <button type="button" onClick={() => void loadSellerData()} className="shrink-0 font-bold hover:underline">
-              Réessayer
-            </button>
+              {<LocalizedText text={" Réessayer "} />}</button>
           </div>
         )}
         {notification && (
@@ -535,14 +547,13 @@ export default function SellerDashboardPage() {
                 : 'border-emerald-200 bg-emerald-50 text-emerald-900'
             }`}
           >
-            <span>{notification}</span>
+            <span><LocalizedText text={notification} /></span>
             <button type="button" onClick={() => setNotification('')} className="text-stone-400 hover:text-stone-700">
-              Fermer
-            </button>
+              {<LocalizedText text={" Fermer "} />}</button>
           </div>
         )}
 
-        <nav aria-label="Navigation vendeur" className="mb-8 grid grid-cols-2 gap-2 rounded-2xl border border-stone-200 bg-white p-2 shadow-sm sm:flex sm:flex-wrap">
+        <nav aria-label={language === 'en' ? 'Seller navigation' : 'Navigation vendeur'} className="mb-8 grid grid-cols-2 gap-2 rounded-2xl border border-stone-200 bg-white p-2 shadow-sm sm:flex sm:flex-wrap">
           {[
             { id: 'overview', label: 'Vue d’ensemble', icon: <IconShieldCheck className="h-4 w-4" aria-hidden="true" /> },
             { id: 'offers', label: 'Mes offres', count: offers.length, icon: <IconPlant className="h-4 w-4" aria-hidden="true" /> },
@@ -567,7 +578,7 @@ export default function SellerDashboardPage() {
                 }`}
               >
                 {tab.icon}
-                {tab.label}
+                <LocalizedText text={tab.label} />
                 {tab.count !== undefined && (
                   <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${isActive ? 'bg-white/15 text-white' : 'bg-stone-100 text-stone-600'}`}>
                     {tab.count}
@@ -584,41 +595,39 @@ export default function SellerDashboardPage() {
               <section aria-labelledby="seller-settlement-title" className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-950 to-emerald-800 p-5 text-white shadow-sm sm:p-7">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 id="seller-settlement-title" className="text-base font-bold">Règlement des ventes</h2>
+                    <h2 id="seller-settlement-title" className="text-base font-bold">{<LocalizedText text={"Règlement des ventes"} />}</h2>
                     <p className="mt-2 text-xs leading-relaxed text-emerald-100">
-                      Le client règle le livreur. Après remise des fonds à AgroConnect, confirmez ici la réception de votre part.
-                    </p>
+                      {<LocalizedText text={" Le client règle le livreur. Après remise des fonds à AgroConnect, confirmez ici la réception de votre part. "} />}</p>
                   </div>
                   <IconCheck className="h-6 w-6 shrink-0 text-emerald-200" aria-hidden="true" />
                 </div>
                 {financialsError ? (
                   <div role="alert" className="mt-5 rounded-2xl border border-white/20 bg-white/10 p-4 text-xs text-emerald-50">
-                    <p>Impossible de charger le relevé des règlements : {financialsError}</p>
+                    <p>{<LocalizedText text={"Impossible de charger le relevé des règlements : "} />}{financialsError}</p>
                     <button
                       type="button"
                       onClick={() => void loadSellerData()}
                       className="mt-2 font-bold underline underline-offset-2"
                     >
-                      Réessayer
-                    </button>
+                      {<LocalizedText text={" Réessayer "} />}</button>
                   </div>
                 ) : sellerFinancials ? (
                   <>
                     <div className="mt-6 grid gap-3 sm:grid-cols-3">
                       <div className="rounded-2xl border border-white/10 bg-white/10 p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-100">En attente du dépôt</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-100">{<LocalizedText text={"En attente du dépôt"} />}</p>
                         <p className="mt-1 text-lg font-black">{formatCdfPrice(awaitingDepositCdf)}</p>
-                        <p className="mt-1 text-[10px] text-emerald-100">{payoutsAwaitingDeposit.length} règlement(s)</p>
+                        <p className="mt-1 text-[10px] text-emerald-100">{payoutsAwaitingDeposit.length} {<LocalizedText text={" règlement(s)"} />}</p>
                       </div>
                       <div className="rounded-2xl border border-white/10 bg-white/10 p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-100">À confirmer</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-100">{<LocalizedText text={"À confirmer"} />}</p>
                         <p className="mt-1 text-lg font-black">{formatCdfPrice(awaitingConfirmationCdf)}</p>
-                        <p className="mt-1 text-[10px] text-emerald-100">{payoutsAwaitingConfirmation.length} règlement(s)</p>
+                        <p className="mt-1 text-[10px] text-emerald-100">{payoutsAwaitingConfirmation.length} {<LocalizedText text={" règlement(s)"} />}</p>
                       </div>
                       <div className="rounded-2xl border border-white/10 bg-white/10 p-4">
-                        <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-100">Déjà confirmé</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-100">{<LocalizedText text={"Déjà confirmé"} />}</p>
                         <p className="mt-1 text-lg font-black">{formatCdfPrice(confirmedPayoutCdf)}</p>
-                        <p className="mt-1 text-[10px] text-emerald-100">{payoutsConfirmed.length} règlement(s)</p>
+                        <p className="mt-1 text-[10px] text-emerald-100">{payoutsConfirmed.length} {<LocalizedText text={" règlement(s)"} />}</p>
                       </div>
                     </div>
                     <button
@@ -626,23 +635,20 @@ export default function SellerDashboardPage() {
                       onClick={() => setActiveTab('orders')}
                       className="mt-4 text-xs font-bold text-emerald-100 underline underline-offset-2 hover:text-white"
                     >
-                      Voir les commandes et confirmer un règlement
-                    </button>
+                      {<LocalizedText text={" Voir les commandes et confirmer un règlement "} />}</button>
                   </>
                 ) : (
-                  <p role="status" className="mt-5 text-xs text-emerald-100">Chargement du relevé des règlements…</p>
+                  <p role="status" className="mt-5 text-xs text-emerald-100">{<LocalizedText text={"Chargement du relevé des règlements…"} />}</p>
                 )}
               </section>
 
               <section aria-labelledby="seller-phone-title" className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
-                <h2 id="seller-phone-title" className="text-base font-bold text-stone-900">Coordonnée de règlement externe</h2>
+                <h2 id="seller-phone-title" className="text-base font-bold text-stone-900">{<LocalizedText text={"Coordonnée de règlement externe"} />}</h2>
                 <p className="mt-1 text-xs leading-relaxed text-stone-500">
-                  Utilisée par l’administration pour vous joindre au sujet de votre règlement, effectué hors de l’application.
-                </p>
+                  {<LocalizedText text={" Utilisée par l’administration pour vous joindre au sujet de votre règlement, effectué hors de l’application. "} />}</p>
                 <form onSubmit={(event) => void handleSaveSellerPhone(event)} className="mt-5 space-y-4">
                   <label className="block text-xs font-bold text-stone-700">
-                    Téléphone de contact
-                    <input
+                    {<LocalizedText text={" Téléphone de contact "} />}<input
                       type="tel"
                       value={profilePhone}
                       onChange={(event) => setProfilePhone(event.target.value)}
@@ -652,8 +658,7 @@ export default function SellerDashboardPage() {
                     />
                   </label>
                   <Button type="submit" variant="outline" size="sm" isLoading={isSavingPhone}>
-                    Enregistrer le numéro
-                  </Button>
+                    {<LocalizedText text={" Enregistrer le numéro "} />}</Button>
                 </form>
               </section>
             </div>
@@ -662,22 +667,22 @@ export default function SellerDashboardPage() {
               {[
                 {
                   label: 'Offres actives',
-                  value: offers.length.toLocaleString('fr-FR'),
+                  value: offers.length.toLocaleString(language === 'en' ? 'en-US' : 'fr-FR'),
                   detail: 'Visibles au catalogue',
                   icon: <IconPlant className="h-5 w-5" aria-hidden="true" />,
                   tone: 'bg-emerald-50 text-emerald-800',
                 },
                 {
                   label: 'Offres en stock',
-                  value: availableOfferCount.toLocaleString('fr-FR'),
+                  value: availableOfferCount.toLocaleString(language === 'en' ? 'en-US' : 'fr-FR'),
                   detail: 'Offres disponibles à l’achat',
                   icon: <IconBasket className="h-5 w-5" aria-hidden="true" />,
                   tone: 'bg-sky-50 text-sky-800',
                 },
                 {
                   label: 'Commandes reçues',
-                  value: orders.length.toLocaleString('fr-FR'),
-                  detail: `${pendingOrderCount} à confirmer`,
+                  value: orders.length.toLocaleString(language === 'en' ? 'en-US' : 'fr-FR'),
+                  detail: language === 'en' ? `${pendingOrderCount} pending` : `${pendingOrderCount} à confirmer`,
                   icon: <IconShoppingBag className="h-5 w-5" aria-hidden="true" />,
                   tone: 'bg-amber-50 text-amber-800',
                 },
@@ -691,18 +696,18 @@ export default function SellerDashboardPage() {
               ].map((metric) => (
                 <article key={metric.label} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-xs font-bold uppercase tracking-wide text-stone-500">{metric.label}</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-stone-500"><LocalizedText text={metric.label} /></p>
                     <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${metric.tone}`}>
                       {metric.icon}
                     </span>
                   </div>
                   <p className="mt-3 truncate text-2xl font-black tracking-tight text-stone-900">{metric.value}</p>
-                  <p className="mt-1 text-xs text-stone-500">{metric.detail}</p>
+                  <p className="mt-1 text-xs text-stone-500"><LocalizedText text={metric.detail} /></p>
                 </article>
               ))}
             </div>
 
-            <section aria-label="Graphiques de performance vendeur" className="grid gap-5 xl:grid-cols-2">
+            <section aria-label={language === 'en' ? 'Seller performance charts' : 'Graphiques de performance vendeur'} className="grid gap-5 xl:grid-cols-2">
               <DashboardBarChart
                 title="État des commandes"
                 description="Répartition de vos sous-commandes selon leur étape de traitement."
@@ -722,16 +727,15 @@ export default function SellerDashboardPage() {
               <section aria-labelledby="order-overview-title" className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-7">
                 <div className="mb-5 flex items-start justify-between gap-4">
                   <div>
-                    <h2 id="order-overview-title" className="text-base font-bold text-stone-900">Suivi des commandes</h2>
-                    <p className="mt-1 text-xs text-stone-500">Vue synthétique de vos sous-commandes.</p>
+                    <h2 id="order-overview-title" className="text-base font-bold text-stone-900">{<LocalizedText text={"Suivi des commandes"} />}</h2>
+                    <p className="mt-1 text-xs text-stone-500">{<LocalizedText text={"Vue synthétique de vos sous-commandes."} />}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab('orders')}
                     className="shrink-0 text-xs font-bold text-emerald-800 hover:underline"
                   >
-                    Voir tout
-                  </button>
+                    {<LocalizedText text={" Voir tout "} />}</button>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {[
@@ -740,19 +744,18 @@ export default function SellerDashboardPage() {
                     { label: 'Prêtes à l’enlèvement', value: readyOrderCount, tone: 'border-emerald-200 bg-emerald-50 text-emerald-900' },
                   ].map((item) => (
                     <div key={item.label} className={`rounded-2xl border p-4 ${item.tone}`}>
-                      <p className="text-2xl font-black">{item.value.toLocaleString('fr-FR')}</p>
+                      <p className="text-2xl font-black">{item.value.toLocaleString(language === 'en' ? 'en-US' : 'fr-FR')}</p>
                       <p className="mt-1 text-[11px] font-semibold">{item.label}</p>
                     </div>
                   ))}
                 </div>
                 <p className="mt-5 border-t border-stone-100 pt-4 text-xs leading-relaxed text-stone-500">
-                  Mettez à jour le statut de chaque commande au fur et à mesure de sa préparation.
-                </p>
+                  {<LocalizedText text={" Mettez à jour le statut de chaque commande au fur et à mesure de sa préparation. "} />}</p>
               </section>
 
               <section aria-labelledby="quick-actions-title" className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-7">
-                <h2 id="quick-actions-title" className="text-base font-bold text-stone-900">Actions rapides</h2>
-                <p className="mt-1 text-xs text-stone-500">Accédez directement aux tâches courantes.</p>
+                <h2 id="quick-actions-title" className="text-base font-bold text-stone-900">{<LocalizedText text={"Actions rapides"} />}</h2>
+                <p className="mt-1 text-xs text-stone-500">{<LocalizedText text={"Accédez directement aux tâches courantes."} />}</p>
                 <div className="mt-5 grid gap-2">
                   <button
                     type="button"
@@ -760,24 +763,24 @@ export default function SellerDashboardPage() {
                     disabled={sellerVerificationStatus !== 'VERIFIED'}
                     className="flex items-center justify-between gap-3 rounded-xl bg-emerald-800 px-4 py-3 text-left text-xs font-bold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="flex items-center gap-2"><IconPlus className="h-4 w-4" aria-hidden="true" />Publier une offre</span>
-                    <span aria-hidden="true">→</span>
+                    <span className="flex items-center gap-2"><IconPlus className="h-4 w-4" aria-hidden="true" />{<LocalizedText text={"Publier une offre"} />}</span>
+                    <span aria-hidden="true">{<LocalizedText text={"→"} />}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('stock')}
                     className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 px-4 py-3 text-left text-xs font-bold text-stone-700 transition hover:bg-stone-50"
                   >
-                    <span className="flex items-center gap-2"><IconBasket className="h-4 w-4 text-emerald-800" aria-hidden="true" />Gérer les stocks</span>
-                    <span aria-hidden="true">→</span>
+                    <span className="flex items-center gap-2"><IconBasket className="h-4 w-4 text-emerald-800" aria-hidden="true" />{<LocalizedText text={"Gérer les stocks"} />}</span>
+                    <span aria-hidden="true">{<LocalizedText text={"→"} />}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('orders')}
                     className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 px-4 py-3 text-left text-xs font-bold text-stone-700 transition hover:bg-stone-50"
                   >
-                    <span className="flex items-center gap-2"><IconShoppingBag className="h-4 w-4 text-emerald-800" aria-hidden="true" />Consulter les commandes</span>
-                    <span aria-hidden="true">→</span>
+                    <span className="flex items-center gap-2"><IconShoppingBag className="h-4 w-4 text-emerald-800" aria-hidden="true" />{<LocalizedText text={"Consulter les commandes"} />}</span>
+                    <span aria-hidden="true">{<LocalizedText text={"→"} />}</span>
                   </button>
                 </div>
               </section>
@@ -790,8 +793,8 @@ export default function SellerDashboardPage() {
           <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-lg font-bold text-stone-900">Mes offres</h2>
-                <p className="mt-1 text-xs text-stone-500">{offers.length} offre(s) visible(s) au catalogue.</p>
+                <h2 className="text-lg font-bold text-stone-900">{<LocalizedText text={"Mes offres"} />}</h2>
+                <p className="mt-1 text-xs text-stone-500">{offers.length} {<LocalizedText text={" offre(s) visible(s) au catalogue."} />}</p>
               </div>
               <Button
                 variant="primary"
@@ -800,8 +803,7 @@ export default function SellerDashboardPage() {
                 onClick={() => setActiveTab('new-offer')}
                 disabled={sellerVerificationStatus !== 'VERIFIED'}
               >
-                Nouvelle Offre
-              </Button>
+                {<LocalizedText text={" Nouvelle Offre "} />}</Button>
             </div>
 
             {offers.length ? (
@@ -840,34 +842,33 @@ export default function SellerDashboardPage() {
                               : 'bg-red-100 text-red-800'
                           }`}
                         >
-                          {offer.isAvailable && offer.stockQuantity > 0 ? 'Disponible' : 'Rupture'}
+                          <LocalizedText text={offer.isAvailable && offer.stockQuantity > 0 ? 'Disponible' : 'Rupture'} />
                         </span>
                         {offer.isFeatured && (
                           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                            À la une
-                          </span>
+                            {<LocalizedText text={" À la une "} />}</span>
                         )}
                       </div>
                       <h4 className="line-clamp-2 text-sm font-bold text-stone-900">{offer.productName}</h4>
                       <p className="mt-1 truncate text-xs text-stone-500">
-                        {offer.categoryName} · {offer.originProvince}
+                        <LocalizedText text={offer.categoryName} /> {<LocalizedText text={" · "} />}{offer.originProvince}
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 border-y border-stone-100 bg-stone-50/70 px-4 py-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">Stock</p>
-                      <p className="mt-0.5 text-xs font-bold text-stone-900">{offer.stockQuantity} {offer.unit}</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">{<LocalizedText text={"Stock"} />}</p>
+                      <p className="mt-0.5 text-xs font-bold text-stone-900">{offer.stockQuantity} <LocalizedText text={offer.unit} /></p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">Prix unitaire</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">{<LocalizedText text={"Prix unitaire"} />}</p>
                       <p className="mt-0.5 text-xs font-bold text-stone-900">{formatCdfPrice(offer.retailPriceCdf)}</p>
                     </div>
                     {offer.wholesalePriceCdf && (
                       <div className="col-span-2 flex items-center justify-between gap-2">
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-800">
-                          Prix quantité · dès {offer.wholesaleMinQuantity}
+                          {<LocalizedText text={" Prix quantité · dès "} />}{offer.wholesaleMinQuantity}
                         </p>
                         <p className="text-xs font-bold text-emerald-800">{formatCdfPrice(offer.wholesalePriceCdf)}</p>
                       </div>
@@ -886,11 +887,11 @@ export default function SellerDashboardPage() {
                           : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
                       }`}
                     >
-                      {updatingFeaturedId === offer.id
+                      <LocalizedText text={updatingFeaturedId === offer.id
                         ? 'Mise à jour…'
                         : offer.isFeatured
                           ? 'Retirer de la une'
-                          : 'Mettre à la une'}
+                        : 'Mettre à la une'} />
                     </button>
                     <button
                       type="button"
@@ -900,14 +901,12 @@ export default function SellerDashboardPage() {
                       }}
                       className="rounded-xl bg-stone-100 px-2 py-2 text-xs font-bold text-stone-800 transition hover:bg-stone-200"
                     >
-                      Ajuster le stock
-                    </button>
+                      {<LocalizedText text={" Ajuster le stock "} />}</button>
                     <Link
                       href={`/produits/${offer.productId}`}
                       className="rounded-xl border border-emerald-200 px-2 py-2 text-center text-xs font-bold text-emerald-800 transition hover:bg-emerald-50"
                     >
-                      Voir la fiche
-                    </Link>
+                      {<LocalizedText text={" Voir la fiche "} />}</Link>
                     <button
                       type="button"
                       onClick={() => void handleDeleteOffer(offer)}
@@ -915,7 +914,7 @@ export default function SellerDashboardPage() {
                       className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-200 px-2 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <IconTrash className="h-4 w-4" aria-hidden="true" />
-                      {isDeletingOfferId === offer.id ? 'Suppression…' : 'Supprimer'}
+                      <LocalizedText text={isDeletingOfferId === offer.id ? 'Suppression…' : 'Supprimer'} />
                     </button>
                   </div>
                 </article>
@@ -926,10 +925,9 @@ export default function SellerDashboardPage() {
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800">
                   <IconPlant className="h-7 w-7" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-base font-bold text-stone-900">Aucune offre publiée</h3>
+                <h3 className="mt-4 text-base font-bold text-stone-900">{<LocalizedText text={"Aucune offre publiée"} />}</h3>
                 <p className="mx-auto mt-1 max-w-md text-sm text-stone-500">
-                  Publiez votre première récolte pour la rendre visible aux acheteurs du catalogue.
-                </p>
+                  {<LocalizedText text={" Publiez votre première récolte pour la rendre visible aux acheteurs du catalogue. "} />}</p>
                 <Button
                   variant="primary"
                   size="sm"
@@ -938,8 +936,7 @@ export default function SellerDashboardPage() {
                   disabled={sellerVerificationStatus !== 'VERIFIED'}
                   className="mt-5"
                 >
-                  Nouvelle offre
-                </Button>
+                  {<LocalizedText text={" Nouvelle offre "} />}</Button>
               </div>
             )}
           </div>
@@ -951,14 +948,12 @@ export default function SellerDashboardPage() {
             {/* Formulaire d'enregistrement de mouvement */}
             <div className="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-xs space-y-5">
               <h3 className="text-base font-bold text-stone-900 border-b border-stone-100 pb-3">
-                Enregistrer un Mouvement de Stock
-              </h3>
+                {<LocalizedText text={" Enregistrer un Mouvement de Stock "} />}</h3>
 
               <form onSubmit={handleStockMovement} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                    Sélectionner l&apos;offre commerciale *
-                  </label>
+                    {<LocalizedText text={" Sélectionner l'offre commerciale * "} />}</label>
                   <select
                     value={mvtOfferId}
                     onChange={(e) => setMvtOfferId(e.target.value)}
@@ -968,42 +963,39 @@ export default function SellerDashboardPage() {
                   >
                     {offers.map((o) => (
                       <option key={o.id} value={o.id}>
-                        {o.productName} (Actuel : {o.stockQuantity} {o.unit})
-                      </option>
+                        {o.productName} {<LocalizedText text={" (Actuel : "} />}{o.stockQuantity} {o.unit}{<LocalizedText text={") "} />}</option>
                     ))}
                   </select>
                   {offers.length === 0 && (
-                    <p className="mt-2 text-xs text-stone-500">Publiez d’abord une offre pour gérer son stock.</p>
+                    <p className="mt-2 text-xs text-stone-500">{<LocalizedText text={"Publiez d’abord une offre pour gérer son stock."} />}</p>
                   )}
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                    Type d&apos;opération *
-                  </label>
+                    {<LocalizedText text={" Type d'opération * "} />}</label>
                   <select
                     value={mvtType}
                     onChange={(e) => setMvtType(e.target.value as StockMovementType)}
                     className="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-medium text-stone-800"
                   >
-                    <option value="RESTOCK">Réapprovisionnement (+ stock)</option>
-                    <option value="MANUAL_ADJUSTMENT">Ajustement d&apos;inventaire</option>
-                    <option value="SPOILAGE_LOSS">Perte / Avarie constatée (- stock)</option>
+                    <option value="RESTOCK">{<LocalizedText text={"Réapprovisionnement (+ stock)"} />}</option>
+                    <option value="MANUAL_ADJUSTMENT">{<LocalizedText text={"Ajustement d'inventaire"} />}</option>
+                    <option value="SPOILAGE_LOSS">{<LocalizedText text={"Perte / Avarie constatée (- stock)"} />}</option>
                   </select>
                 </div>
 
                 {mvtType === 'MANUAL_ADJUSTMENT' && (
                   <div>
                     <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                      Sens de l&apos;ajustement *
-                    </label>
+                      {<LocalizedText text={" Sens de l'ajustement * "} />}</label>
                     <select
                       value={mvtDirection}
                       onChange={(e) => setMvtDirection(e.target.value as 'IN' | 'OUT')}
                       className="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-medium text-stone-800"
                     >
-                      <option value="IN">Ajouter au stock</option>
-                      <option value="OUT">Retirer du stock</option>
+                      <option value="IN">{<LocalizedText text={"Ajouter au stock"} />}</option>
+                      <option value="OUT">{<LocalizedText text={"Retirer du stock"} />}</option>
                     </select>
                   </div>
                 )}
@@ -1033,20 +1025,18 @@ export default function SellerDashboardPage() {
                   isLoading={isSubmittingMvt}
                   disabled={offers.length === 0 || isSubmittingMvt}
                 >
-                  Valider le Mouvement de Stock
-                </Button>
+                  {<LocalizedText text={" Valider le Mouvement de Stock "} />}</Button>
               </form>
             </div>
 
             {/* Journal d'audit des mouvements */}
             <div className="min-w-0 lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-xs space-y-4">
               <h3 className="text-base font-bold text-stone-900 border-b border-stone-100 pb-3">
-                Journal d&apos;Audit des Mouvements ({movements.length})
-              </h3>
+                {<LocalizedText text={" Journal d'Audit des Mouvements ("} />}{movements.length}{<LocalizedText text={") "} />}</h3>
 
               {inventoryError && (
                 <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                  Erreur de chargement du stock : {inventoryError}
+                  {<LocalizedText text={" Erreur de chargement du stock : "} />}{inventoryError}
                 </p>
               )}
 
@@ -1055,13 +1045,17 @@ export default function SellerDashboardPage() {
                   <div key={m.id} className="min-w-0 py-3 first:pt-0 text-xs space-y-1">
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-stone-900">
-                        {m.movementType === 'ORDER_RESERVATION'
+                        <LocalizedText text={m.movementType === 'ORDER_RESERVATION'
                           ? 'Réservation Commande'
                           : m.movementType === 'INITIAL_STOCK'
                           ? 'Stock Initial'
                           : m.movementType === 'RESTOCK'
                           ? 'Réapprovisionnement'
-                          : m.movementType}
+                          : m.movementType === 'MANUAL_ADJUSTMENT'
+                            ? "Ajustement d'inventaire"
+                            : m.movementType === 'SPOILAGE_LOSS'
+                              ? 'Perte / Avarie constatée (- stock)'
+                          : m.movementType} />
                       </span>
                       <span
                         className={`font-black ${
@@ -1074,15 +1068,15 @@ export default function SellerDashboardPage() {
 
                     <div className="flex flex-col gap-1 text-[11px] text-stone-500 sm:flex-row sm:items-center sm:justify-between">
                       <span className="min-w-0">
-                        Avant : {m.previousStock} ; après : {m.newStock}
+                        {<LocalizedText text={" Avant : "} />}{m.previousStock} {<LocalizedText text={" ; après : "} />}{m.newStock}
                       </span>
-                      <span className="shrink-0 sm:text-right">{new Date(m.createdAt).toLocaleString('fr-FR')}</span>
+                      <span className="shrink-0 sm:text-right">{new Date(m.createdAt).toLocaleString(language === 'en' ? 'en-US' : 'fr-FR')}</span>
                     </div>
 
                     {m.notes && <p className="text-stone-600 italic text-[11px]">{m.notes}</p>}
                   </div>
                 )) : !inventoryError && (
-                  <p className="py-6 text-center text-xs text-stone-500">Aucun mouvement de stock enregistré pour le moment.</p>
+                  <p className="py-6 text-center text-xs text-stone-500">{<LocalizedText text={"Aucun mouvement de stock enregistré pour le moment."} />}</p>
                 )}
               </div>
             </div>
@@ -1093,28 +1087,26 @@ export default function SellerDashboardPage() {
         {activeTab === 'orders' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-lg font-bold text-stone-900">Commandes reçues</h2>
+              <h2 className="text-lg font-bold text-stone-900">{<LocalizedText text={"Commandes reçues"} />}</h2>
               <p className="mt-1 text-xs text-stone-500">
-                {orders.length} sous-commande(s), dont {pendingOrderCount} à confirmer.
-              </p>
+                {orders.length} {<LocalizedText text={" sous-commande(s), dont "} />}{pendingOrderCount} {<LocalizedText text={" à confirmer. "} />}</p>
             </div>
 
             {ordersError ? (
               <div role="alert" className="flex items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                <span>Impossible de charger les commandes : {ordersError}</span>
+                <span>{<LocalizedText text={"Impossible de charger les commandes : "} />}{ordersError}</span>
                 <button
                   type="button"
                   onClick={() => void loadSellerData()}
                   className="shrink-0 font-bold hover:underline"
                 >
-                  Réessayer
-                </button>
+                  {<LocalizedText text={" Réessayer "} />}</button>
               </div>
             ) : orders.length > 0 ? (
               <div className="space-y-4">
                 {orders.map((sub) => {
                   const nextAction = nextOrderActions[sub.status];
-                  const receivedAt = formatOrderDate(sub.createdAt);
+                  const receivedAt = formatOrderDate(sub.createdAt, language);
                   return (
                     <article
                       key={sub.id}
@@ -1125,53 +1117,55 @@ export default function SellerDashboardPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-sm font-bold text-stone-900">{sub.subOrderNumber}</h3>
                             <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${orderStatusClasses[sub.status]}`}>
-                              {orderStatusLabels[sub.status]}
+                              <LocalizedText text={orderStatusLabels[sub.status]} />
                             </span>
                           </div>
                           <p className="mt-1 text-xs text-stone-500">
-                            {receivedAt ? `Reçue le ${receivedAt}` : 'Date de réception indisponible'}
+                            {receivedAt
+                              ? <><LocalizedText text="Reçue le" /> {receivedAt}</>
+                              : <LocalizedText text="Date de réception indisponible" />}
                           </p>
                         </div>
                         <div className="text-left sm:text-right">
-                          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">Montant de la commande</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">{<LocalizedText text={"Montant de la commande"} />}</p>
                           <p className="mt-0.5 text-base font-black text-emerald-900">{formatCdfPrice(sub.subtotalCdf)}</p>
                         </div>
                       </div>
 
                       <div className="grid gap-5 px-5 py-5 sm:px-6 md:grid-cols-[1fr_auto] md:items-start">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">Articles commandés</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-stone-500">{<LocalizedText text={"Articles commandés"} />}</p>
                           {sub.items?.length ? (
                             <ul className="mt-2 space-y-1.5">
                               {sub.items.map((item) => (
                                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 text-sm text-stone-700">
                                   <span className="font-medium">{item.productName}</span>
-                                  <span className="text-xs text-stone-500">Quantité : {item.quantity}</span>
+                                  <span className="text-xs text-stone-500">{<LocalizedText text={"Quantité : "} />}{item.quantity}</span>
                                 </li>
                               ))}
                             </ul>
                           ) : (
-                            <p className="mt-2 text-xs text-stone-500">Le détail des articles n’est pas disponible.</p>
+                            <p className="mt-2 text-xs text-stone-500">{<LocalizedText text={"Le détail des articles n’est pas disponible."} />}</p>
                           )}
                         </div>
                         <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 md:min-w-52">
-                          <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">Net vendeur</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">{<LocalizedText text={"Net vendeur"} />}</p>
                           <p className="mt-1 text-base font-black text-emerald-900">{formatCdfPrice(sub.payoutAmountCdf)}</p>
-                          <p className="mt-1 text-[10px] text-emerald-800">Après commission de {sub.commissionRate}%</p>
+                          <p className="mt-1 text-[10px] text-emerald-800">{<LocalizedText text={"Après commission de "} />}{sub.commissionRate}{<LocalizedText text={"%"} />}</p>
                         </div>
                       </div>
 
                       <footer className="flex flex-col gap-3 border-t border-stone-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                         <p className="text-xs font-medium text-stone-500">
                           {nextAction
-                            ? 'Prochaine étape de préparation'
+                            ? <LocalizedText text="Prochaine étape de préparation" />
                             : sub.sellerPayoutStatus === 'COMPLETED'
-                              ? `Règlement confirmé${formatOrderDate(sub.sellerConfirmedAt) ? ` le ${formatOrderDate(sub.sellerConfirmedAt)}` : ''}`
+                              ? <><LocalizedText text="Règlement confirmé" />{formatOrderDate(sub.sellerConfirmedAt, language) ? <> {language === 'en' ? 'on' : 'le'} {formatOrderDate(sub.sellerConfirmedAt, language)}</> : ''}</>
                               : sub.sellerPayoutStatus === 'APPROVED' && sub.platformDepositReceivedAt
-                                ? 'AgroConnect a reçu les fonds. Confirmez uniquement après avoir reçu votre règlement hors application.'
+                                ? <LocalizedText text="AgroConnect a reçu les fonds. Confirmez uniquement après avoir reçu votre règlement hors application." />
                                 : sub.status === 'DELIVERED'
-                                  ? 'En attente de la remise du livreur à AgroConnect.'
-                                  : 'Aucune action vendeur requise pour ce statut'}
+                                  ? <LocalizedText text="En attente de la remise du livreur à AgroConnect." />
+                                  : <LocalizedText text="Aucune action vendeur requise pour ce statut" />}
                         </p>
                         {nextAction ? (
                           <Button
@@ -1181,7 +1175,7 @@ export default function SellerDashboardPage() {
                             isLoading={updatingSubOrderId === sub.id}
                             disabled={updatingSubOrderId !== null && updatingSubOrderId !== sub.id}
                           >
-                            {nextAction.label}
+                            <LocalizedText text={nextAction.label} />
                           </Button>
                         ) : sub.sellerPayoutStatus === 'APPROVED' && sub.platformDepositReceivedAt ? (
                           <Button
@@ -1191,8 +1185,7 @@ export default function SellerDashboardPage() {
                             isLoading={confirmingPayoutId === sub.id}
                             disabled={confirmingPayoutId !== null && confirmingPayoutId !== sub.id}
                           >
-                            Confirmer le règlement reçu
-                          </Button>
+                            {<LocalizedText text={" Confirmer le règlement reçu "} />}</Button>
                         ) : null}
                       </footer>
                     </article>
@@ -1204,8 +1197,8 @@ export default function SellerDashboardPage() {
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-stone-100 text-stone-500">
                   <IconShoppingBag className="h-7 w-7" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-base font-bold text-stone-900">Aucune commande reçue</h3>
-                <p className="mt-1 text-sm text-stone-500">Les nouvelles sous-commandes apparaîtront ici.</p>
+                <h3 className="mt-4 text-base font-bold text-stone-900">{<LocalizedText text={"Aucune commande reçue"} />}</h3>
+                <p className="mt-1 text-sm text-stone-500">{<LocalizedText text={"Les nouvelles sous-commandes apparaîtront ici."} />}</p>
               </div>
             )}
           </div>
@@ -1215,8 +1208,7 @@ export default function SellerDashboardPage() {
         {activeTab === 'new-offer' && (
           <div className="max-w-2xl mx-auto bg-white p-8 rounded-3xl border border-stone-200 shadow-sm space-y-6">
             <h3 className="text-base font-bold text-stone-900 border-b border-stone-100 pb-3">
-              Publier une Offre Commerciale au Catalogue
-            </h3>
+              {<LocalizedText text={" Publier une Offre Commerciale au Catalogue "} />}</h3>
 
             <form onSubmit={handleCreateOffer} className="space-y-4">
               <div>
@@ -1248,8 +1240,7 @@ export default function SellerDashboardPage() {
 
               <div>
                 <label htmlFor="offer-image" className="mb-1.5 block text-xs font-bold text-stone-700">
-                  Photo du produit *
-                </label>
+                  {<LocalizedText text={" Photo du produit * "} />}</label>
                 <input
                   key={imageInputKey}
                   id="offer-image"
@@ -1259,7 +1250,7 @@ export default function SellerDashboardPage() {
                   onChange={(event) => setNewImageFile(event.target.files?.[0] ?? null)}
                   className="w-full rounded-xl border border-stone-300 bg-white p-2.5 text-xs text-stone-700"
                 />
-                <p className="mt-1 text-[11px] text-stone-500">JPEG, PNG ou WebP, 5 Mo maximum.</p>
+                <p className="mt-1 text-[11px] text-stone-500">{<LocalizedText text={"JPEG, PNG ou WebP, 5 Mo maximum."} />}</p>
               </div>
               <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-950">
                 <input
@@ -1269,10 +1260,9 @@ export default function SellerDashboardPage() {
                   className="mt-0.5 h-4 w-4 accent-amber-700"
                 />
                 <span>
-                  <span className="block font-bold">Mettre cette offre à la une</span>
+                  <span className="block font-bold">{<LocalizedText text={"Mettre cette offre à la une"} />}</span>
                   <span className="mt-1 block leading-relaxed">
-                    Option gratuite pour le moment : aucun paiement en ligne n’est demandé.
-                  </span>
+                    {<LocalizedText text={" Option gratuite pour le moment : aucun paiement en ligne n’est demandé. "} />}</span>
                 </span>
               </label>
 
@@ -1286,25 +1276,25 @@ export default function SellerDashboardPage() {
                   required
                 />
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5">Unité de mesure *</label>
+                  <label className="block text-xs font-bold text-stone-700 mb-1.5">{<LocalizedText text={"Unité de mesure *"} />}</label>
                   <select
                     value={newUnit}
                     onChange={(e) => setNewUnit(e.target.value)}
                     required
                     className="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-medium text-stone-800"
                   >
-                    <option value="">Sélectionner une unité</option>
-                    <option value="KG">Kilogramme</option>
-                    <option value="SAC_25KG">Sac 25 kg</option>
-                    <option value="SAC_50KG">Sac 50 kg</option>
-                    <option value="SAC_100KG">Sac 100 kg</option>
-                    <option value="BOTTE">Botte</option>
-                    <option value="TONNE">Tonne</option>
-                    <option value="PIECE">Pièce</option>
-                    <option value="LITRE">Litre</option>
-                    <option value="BIDON_20L">Bidon 20 L</option>
-                    <option value="CARTON">Carton</option>
-                    <option value="CASIER">Casier</option>
+                    <option value="">{<LocalizedText text={"Sélectionner une unité"} />}</option>
+                    <option value="KG">{<LocalizedText text={"Kilogramme"} />}</option>
+                    <option value="SAC_25KG">{<LocalizedText text={"Sac 25 kg"} />}</option>
+                    <option value="SAC_50KG">{<LocalizedText text={"Sac 50 kg"} />}</option>
+                    <option value="SAC_100KG">{<LocalizedText text={"Sac 100 kg"} />}</option>
+                    <option value="BOTTE">{<LocalizedText text={"Botte"} />}</option>
+                    <option value="TONNE">{<LocalizedText text={"Tonne"} />}</option>
+                    <option value="PIECE">{<LocalizedText text={"Pièce"} />}</option>
+                    <option value="LITRE">{<LocalizedText text={"Litre"} />}</option>
+                    <option value="BIDON_20L">{<LocalizedText text={"Bidon 20 L"} />}</option>
+                    <option value="CARTON">{<LocalizedText text={"Carton"} />}</option>
+                    <option value="CASIER">{<LocalizedText text={"Casier"} />}</option>
                   </select>
                 </div>
               </div>
@@ -1339,15 +1329,14 @@ export default function SellerDashboardPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                    Province de Récolte *
-                  </label>
+                    {<LocalizedText text={" Province de Récolte * "} />}</label>
                   <select
                     value={newProvince}
                     onChange={(e) => setNewProvince(e.target.value)}
                     required
                     className="w-full p-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-medium text-stone-800"
                   >
-                    <option value="">Sélectionner une province</option>
+                    <option value="">{<LocalizedText text={"Sélectionner une province"} />}</option>
                     {DRC_PROVINCES.map((p) => (
                       <option key={p} value={p}>
                         {p}
@@ -1378,9 +1367,9 @@ export default function SellerDashboardPage() {
                 disabled={sellerVerificationStatus !== 'VERIFIED'}
                 isLoading={isCreatingOffer}
               >
-                {sellerVerificationStatus !== 'VERIFIED'
+                <LocalizedText text={sellerVerificationStatus !== 'VERIFIED'
                   ? 'Profil en attente de vérification'
-                  : 'Publier l’offre au catalogue'}
+                  : 'Publier l’offre au catalogue'} />
               </Button>
             </form>
           </div>

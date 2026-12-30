@@ -5,6 +5,7 @@ import { CartProvider } from "../context/CartContext";
 import { RealtimeProvider } from "../context/RealtimeContext";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
+import { LanguageProvider } from "../context/LanguageContext";
 
 export const metadata: Metadata = {
   title: "AgroConnect | Marché Agricole Numérique de la RDC",
@@ -20,17 +21,19 @@ export default function RootLayout({
   return (
     <html lang="fr" className="h-full antialiased">
       <body className="min-h-full flex flex-col font-sans bg-stone-50 text-stone-900">
-        <AuthProvider>
-          <RealtimeProvider>
-            <CartProvider>
-              <div className="min-h-screen flex flex-col bg-white">
-                <Navbar />
-                <main className="flex-1">{children}</main>
-                <Footer />
-              </div>
-            </CartProvider>
-          </RealtimeProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <RealtimeProvider>
+              <CartProvider>
+                <div className="min-h-screen flex flex-col bg-white">
+                  <Navbar />
+                  <main className="flex-1">{children}</main>
+                  <Footer />
+                </div>
+              </CartProvider>
+            </RealtimeProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

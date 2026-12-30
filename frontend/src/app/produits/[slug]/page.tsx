@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -187,8 +188,7 @@ export default function ProductDetailPage() {
         ]}
         badge={
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-            {availableOffersCount} offre{availableOffersCount > 1 ? 's' : ''} disponible
-            {availableOffersCount > 1 ? 's' : ''}
+            {availableOffersCount} {<LocalizedText text={" offre"} />}{availableOffersCount > 1 ? 's' : ''} {<LocalizedText text={" disponible "} />}{availableOffersCount > 1 ? 's' : ''}
           </span>
         }
       />
@@ -218,13 +218,13 @@ export default function ProductDetailPage() {
                     <span
                       className={`inline-flex rounded-full border px-3 py-1 text-xs font-bold backdrop-blur ${sellerInfo.badgeClass}`}
                     >
-                      {sellerInfo.label}
+                      {<LocalizedText text={sellerInfo.label} />}
                     </span>
                     <p className="mt-2 text-sm font-bold">{activeOffer.sellerName}</p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-950/50 px-3 py-2 text-xs font-semibold backdrop-blur">
                     <IconLocation className="h-4 w-4" aria-hidden="true" />
-                    {activeOffer.originCity}, {activeOffer.originProvince}
+                    {activeOffer.originCity}{<LocalizedText text={", "} />}{activeOffer.originProvince}
                   </span>
                 </div>
               </div>
@@ -233,28 +233,26 @@ export default function ProductDetailPage() {
             <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
               <div className="mb-5">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-800">
-                  À propos du produit
-                </p>
+                  {<LocalizedText text={" À propos du produit "} />}</p>
                 <h2 className="mt-1 text-xl font-extrabold text-stone-900">
-                  Description et caractéristiques
-                </h2>
+                  {<LocalizedText text={" Description et caractéristiques "} />}</h2>
               </div>
               <p className="text-sm leading-7 text-stone-600">
                 {product.description || 'Aucune description détaillée n’a été fournie pour ce produit.'}
               </p>
               <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-stone-100 pt-5 sm:grid-cols-3">
                 <div className="rounded-2xl bg-stone-50 p-4">
-                  <dt className="text-xs text-stone-500">Unité standard</dt>
+                  <dt className="text-xs text-stone-500">{<LocalizedText text={"Unité standard"} />}</dt>
                   <dd className="mt-1 text-sm font-bold text-stone-900">{product.standardUnit}</dd>
                 </div>
                 <div className="rounded-2xl bg-stone-50 p-4">
-                  <dt className="text-xs text-stone-500">Qualité de cette offre</dt>
+                  <dt className="text-xs text-stone-500">{<LocalizedText text={"Qualité de cette offre"} />}</dt>
                   <dd className="mt-1 text-sm font-bold text-stone-900">
                     {activeOffer.qualityGrade || 'Non précisée'}
                   </dd>
                 </div>
                 <div className="rounded-2xl bg-stone-50 p-4">
-                  <dt className="text-xs text-stone-500">Origine</dt>
+                  <dt className="text-xs text-stone-500">{<LocalizedText text={"Origine"} />}</dt>
                   <dd className="mt-1 text-sm font-bold text-stone-900">
                     {activeOffer.originProvince}
                   </dd>
@@ -265,14 +263,11 @@ export default function ProductDetailPage() {
             <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
               <div className="mb-5">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-800">
-                  Comparez les vendeurs
-                </p>
+                  {<LocalizedText text={" Comparez les vendeurs "} />}</p>
                 <h2 className="mt-1 text-xl font-extrabold text-stone-900">
-                  Offres pour ce produit
-                </h2>
+                  {<LocalizedText text={" Offres pour ce produit "} />}</h2>
                 <p className="mt-1 text-sm leading-relaxed text-stone-500">
-                  Choisissez une offre selon le prix, le stock et la localisation.
-                </p>
+                  {<LocalizedText text={" Choisissez une offre selon le prix, le stock et la localisation. "} />}</p>
               </div>
 
               <div className="space-y-3">
@@ -300,7 +295,7 @@ export default function ProductDetailPage() {
                             <span
                               className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${offerSellerInfo.badgeClass}`}
                             >
-                              {offerSellerInfo.label}
+                              {<LocalizedText text={offerSellerInfo.label} />}
                             </span>
                             <span className="text-sm font-extrabold text-stone-900">
                               {offer.sellerName}
@@ -308,13 +303,12 @@ export default function ProductDetailPage() {
                             {isSelected && (
                               <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800">
                                 <IconCheck className="h-4 w-4" aria-hidden="true" />
-                                Sélectionnée
-                              </span>
+                                {<LocalizedText text={" Sélectionnée "} />}</span>
                             )}
                           </div>
                           <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-stone-500">
                             <IconLocation className="h-4 w-4" aria-hidden="true" />
-                            {offer.originCity}, {offer.originProvince}
+                            {offer.originCity}{<LocalizedText text={", "} />}{offer.originProvince}
                           </p>
                           <p className={`mt-1 text-xs font-semibold ${canBuyOffer ? 'text-emerald-800' : 'text-red-700'}`}>
                             {canBuyOffer
@@ -336,13 +330,13 @@ export default function ProductDetailPage() {
                           )}
                         </div>
                         <div className="shrink-0 border-t border-stone-100 pt-3 sm:border-0 sm:pt-0 sm:text-right">
-                          <p className="text-xs text-stone-500">Prix unitaire</p>
+                          <p className="text-xs text-stone-500">{<LocalizedText text={"Prix unitaire"} />}</p>
                           <p className="text-lg font-black text-stone-900">
                             {formatCdfPrice(offer.retailPriceCdf)}
                           </p>
                           {offer.wholesalePriceCdf && (
                             <p className="mt-1 text-xs font-semibold text-emerald-800">
-                              Dès {offer.wholesaleMinQuantity} {offer.unit} :{' '}
+                              {<LocalizedText text={" Dès "} />}{offer.wholesaleMinQuantity} {offer.unit} {<LocalizedText text={" :"} />}{' '}
                               {formatCdfPrice(offer.wholesalePriceCdf)}
                             </p>
                           )}
@@ -359,33 +353,30 @@ export default function ProductDetailPage() {
             <div className="space-y-5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7 lg:sticky lg:top-28">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-800">
-                  Offre sélectionnée
-                </p>
+                  {<LocalizedText text={" Offre sélectionnée "} />}</p>
                 <h2 className="mt-1 text-xl font-extrabold text-stone-900">
                   {activeOffer.sellerName}
                 </h2>
                 <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
                   <IconLocation className="h-4 w-4" aria-hidden="true" />
-                  {activeOffer.originCity}, {activeOffer.originProvince}
+                  {activeOffer.originCity}{<LocalizedText text={", "} />}{activeOffer.originProvince}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-stone-700">Prix de l’offre</span>
+                  <span className="text-sm font-semibold text-stone-700">{<LocalizedText text={"Prix de l’offre"} />}</span>
                   <Badge variant={isWholesale ? 'green' : 'stone'}>
                     {isWholesale ? 'Prix quantité' : 'Prix unitaire'}
                   </Badge>
                 </div>
                 <p className="mt-3 text-2xl font-black tracking-tight text-stone-900">
                   {formatCdfPrice(unitPriceCdf)}
-                  <span className="ml-1 text-sm font-semibold text-stone-500">/ {activeOffer.unit}</span>
+                  <span className="ml-1 text-sm font-semibold text-stone-500">{<LocalizedText text={"/ "} />}{activeOffer.unit}</span>
                 </p>
                 {activeOffer.wholesaleMinQuantity && activeOffer.wholesalePriceCdf && !isWholesale && (
                   <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-950">
-                    À partir de <strong>{activeOffer.wholesaleMinQuantity} {activeOffer.unit}</strong>,
-                    le prix passe à <strong>{formatCdfPrice(activeOffer.wholesalePriceCdf)}</strong> par unité.
-                  </p>
+                    {<LocalizedText text={" À partir de "} />}<strong>{activeOffer.wholesaleMinQuantity} {activeOffer.unit}</strong>{<LocalizedText text={", le prix passe à "} />}<strong>{formatCdfPrice(activeOffer.wholesalePriceCdf)}</strong> {<LocalizedText text={" par unité. "} />}</p>
                 )}
               </div>
 
@@ -394,16 +385,13 @@ export default function ProductDetailPage() {
                   className="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-600"
                   role="status"
                 >
-                  Vérification de votre session…
-                </p>
+                  {<LocalizedText text={" Vérification de votre session… "} />}</p>
               ) : isAdmin ? (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
-                  Le compte administrateur peut consulter les offres, mais ne peut pas ajouter au panier ni commander.
-                </p>
+                  {<LocalizedText text={" Le compte administrateur peut consulter les offres, mais ne peut pas ajouter au panier ni commander. "} />}</p>
               ) : isOwnOffer ? (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
-                  Vous ne pouvez pas acheter votre propre marchandise.
-                </p>
+                  {<LocalizedText text={" Vous ne pouvez pas acheter votre propre marchandise. "} />}</p>
               ) : (
                 <>
                   {!hasStock && (
@@ -411,8 +399,7 @@ export default function ProductDetailPage() {
                       className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-900"
                       role="status"
                     >
-                      Cette offre est indisponible ou son stock ne permet pas la quantité minimale requise.
-                    </p>
+                      {<LocalizedText text={" Cette offre est indisponible ou son stock ne permet pas la quantité minimale requise. "} />}</p>
                   )}
 
                   <div>
@@ -420,8 +407,7 @@ export default function ProductDetailPage() {
                       htmlFor="product-quantity"
                       className="mb-2 block text-sm font-bold text-stone-800"
                     >
-                      Quantité ({activeOffer.unit})
-                    </label>
+                      {<LocalizedText text={" Quantité ("} />}{activeOffer.unit}{<LocalizedText text={") "} />}</label>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
@@ -432,8 +418,7 @@ export default function ProductDetailPage() {
                         aria-label="Réduire la quantité"
                         className="h-11 w-11 rounded-xl border border-stone-200 bg-white text-lg font-bold text-stone-800 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                       >
-                        −
-                      </button>
+                        {<LocalizedText text={" − "} />}</button>
                       <input
                         id="product-quantity"
                         type="number"
@@ -470,30 +455,27 @@ export default function ProductDetailPage() {
                         aria-label="Augmenter la quantité"
                         className="h-11 w-11 rounded-xl border border-stone-200 bg-white text-lg font-bold text-stone-800 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                       >
-                        +
-                      </button>
+                        {<LocalizedText text={" + "} />}</button>
                       <p id="quantity-guidance" className="text-xs leading-relaxed text-stone-500">
-                        Minimum : {minimumQuantity} · Stock : {activeOffer.stockQuantity}
+                        {<LocalizedText text={" Minimum : "} />}{minimumQuantity} {<LocalizedText text={" · Stock : "} />}{activeOffer.stockQuantity}
                       </p>
                     </div>
                     {!isQuantityValid && hasStock && (
                       <p className="mt-2 text-xs font-medium text-red-700" role="alert">
-                        Saisissez une quantité entière comprise entre {minimumQuantity} et{' '}
-                        {activeOffer.stockQuantity}.
-                      </p>
+                        {<LocalizedText text={" Saisissez une quantité entière comprise entre "} />}{minimumQuantity} {<LocalizedText text={" et"} />}{' '}
+                        {activeOffer.stockQuantity}{<LocalizedText text={". "} />}</p>
                     )}
                   </div>
 
                   <div className="rounded-2xl bg-emerald-50 p-4">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm font-semibold text-emerald-950">Sous-total</span>
+                      <span className="text-sm font-semibold text-emerald-950">{<LocalizedText text={"Sous-total"} />}</span>
                       <span className="text-xl font-black text-emerald-900">
                         {isQuantityValid ? formatCdfPrice(totalCdf) : '—'}
                       </span>
                     </div>
                     <p className="mt-1 text-right text-xs text-emerald-800">
-                      {quantity} {activeOffer.unit} · montant en CDF
-                    </p>
+                      {quantity} {activeOffer.unit} {<LocalizedText text={" · montant en CDF "} />}</p>
                   </div>
 
                   <div className="space-y-3">
@@ -505,8 +487,7 @@ export default function ProductDetailPage() {
                       onClick={handleAddToCart}
                       disabled={!isQuantityValid}
                     >
-                      Ajouter au panier
-                    </Button>
+                      {<LocalizedText text={" Ajouter au panier "} />}</Button>
                     {addedToCart && (
                       <div
                         role="status"
@@ -515,22 +496,19 @@ export default function ProductDetailPage() {
                       >
                         <span className="inline-flex items-center gap-2 font-semibold">
                           <IconCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                          Produit ajouté au panier
-                        </span>
+                          {<LocalizedText text={" Produit ajouté au panier "} />}</span>
                         <Link
                           href="/panier"
                           className="font-bold text-emerald-900 underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                         >
-                          Voir le panier
-                        </Link>
+                          {<LocalizedText text={" Voir le panier "} />}</Link>
                       </div>
                     )}
                     <Link
                       href={`/vendeurs/${activeOffer.sellerId}`}
                       className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-bold text-stone-800 transition hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-stone-500 focus:ring-offset-2"
                     >
-                      Voir la boutique du vendeur
-                    </Link>
+                      {<LocalizedText text={" Voir la boutique du vendeur "} />}</Link>
                   </div>
                 </>
               )}
@@ -541,8 +519,7 @@ export default function ProductDetailPage() {
                   aria-hidden="true"
                 />
                 <p>
-                  Le règlement se fait en CDF directement au livreur lors de la remise. AgroConnect ne demande aucun PIN ni paiement en ligne.
-                </p>
+                  {<LocalizedText text={" Le règlement se fait en CDF directement au livreur lors de la remise. AgroConnect ne demande aucun PIN ni paiement en ligne. "} />}</p>
               </div>
             </div>
           </aside>

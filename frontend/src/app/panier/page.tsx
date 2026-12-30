@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React from 'react';
 import Image from 'next/image';
@@ -10,6 +11,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { formatCdfPrice } from '../../utils/format';
 import { IconAlert, IconPlant, IconShieldCheck, IconTrash } from '../../components/ui/Icons';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function CartPage() {
   const {
@@ -23,13 +25,14 @@ export default function CartPage() {
     refreshCalculation,
   } = useCart();
   const { user, isAdmin, isLoading: isAuthLoading } = useAuth();
+  const { language } = useLanguage();
 
   if (!isCartHydrated || isAuthLoading) {
     return (
       <div className="min-h-[55vh] bg-stone-50 px-4 py-20" role="status" aria-live="polite">
         <div className="mx-auto max-w-sm text-center">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-700" />
-          <p className="text-sm font-semibold text-stone-700">Préparation de votre panier…</p>
+          <p className="text-sm font-semibold text-stone-700">{<LocalizedText text={"Préparation de votre panier…"} />}</p>
         </div>
       </div>
     );
@@ -90,7 +93,7 @@ export default function CartPage() {
         breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: 'Panier' }]}
         badge={
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-            {itemCount} {itemCount > 1 ? 'articles' : 'article'}
+            {itemCount} <LocalizedText text={itemCount > 1 ? 'articles' : 'article'} />
           </span>
         }
       />
@@ -99,18 +102,16 @@ export default function CartPage() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-4 py-3.5 shadow-sm sm:px-5">
           <div>
             <p className="text-sm font-bold text-stone-900">
-              {sellerCount} {sellerCount > 1 ? 'vendeurs' : 'vendeur'}
+              {sellerCount} <LocalizedText text={sellerCount > 1 ? 'vendeurs' : 'vendeur'} />
             </p>
             <p className="mt-0.5 text-xs text-stone-500">
-              Chaque vendeur prépare sa propre sous-commande.
-            </p>
+              {<LocalizedText text={" Chaque vendeur prépare sa propre sous-commande. "} />}</p>
           </div>
           <Link
             href="/catalogue"
             className="text-sm font-bold text-emerald-800 underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
           >
-            Continuer mes achats
-          </Link>
+            {<LocalizedText text={" Continuer mes achats "} />}</Link>
         </div>
 
         {hasOwnOffer && (
@@ -119,7 +120,7 @@ export default function CartPage() {
             className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
           >
             <IconAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
-            <p>Retirez vos propres offres du panier avant de poursuivre la commande.</p>
+            <p>{<LocalizedText text={"Retirez vos propres offres du panier avant de poursuivre la commande."} />}</p>
           </div>
         )}
 
@@ -130,15 +131,14 @@ export default function CartPage() {
           >
             <div className="flex items-start gap-2">
               <IconAlert className="mt-0.5 h-5 w-5 shrink-0 text-orange-700" aria-hidden="true" />
-              <p>Un ou plusieurs articles dépassent le stock disponible. Ajustez les quantités pour continuer.</p>
+              <p>{<LocalizedText text={"Un ou plusieurs articles dépassent le stock disponible. Ajustez les quantités pour continuer."} />}</p>
             </div>
             <button
               type="button"
               onClick={() => void refreshCalculation()}
               className="rounded-lg px-2 py-1 text-sm font-bold text-orange-900 underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-orange-700"
             >
-              Vérifier à nouveau
-            </button>
+              {<LocalizedText text={" Vérifier à nouveau "} />}</button>
           </div>
         )}
 
@@ -147,31 +147,29 @@ export default function CartPage() {
             role="alert"
             className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
           >
-            <p>Le total n’a pas pu être vérifié. Réessayez avant de valider votre commande.</p>
+            <p>{<LocalizedText text={"Le total n’a pas pu être vérifié. Réessayez avant de valider votre commande."} />}</p>
             <button
               type="button"
               onClick={() => void refreshCalculation()}
               className="rounded-lg px-2 py-1 font-bold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-red-700"
             >
-              Réessayer
-            </button>
+              {<LocalizedText text={" Réessayer "} />}</button>
           </div>
         )}
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-          <section className="space-y-5 lg:col-span-8" aria-label="Articles du panier">
+          <section className="space-y-5 lg:col-span-8" aria-label={language === 'en' ? 'Cart items' : 'Articles du panier'}>
             {calculation?.sellerGroups.length ? (
               calculation.sellerGroups.map((group) => (
                 <section
                   key={group.sellerId}
                   className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm"
-                  aria-label={`Articles de ${group.sellerName}`}
+                  aria-label={language === 'en' ? `Items from ${group.sellerName}` : `Articles de ${group.sellerName}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-stone-50 px-4 py-4 sm:px-6">
                     <div>
                       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-stone-500">
-                        Vendu par
-                      </p>
+                        {<LocalizedText text={" Vendu par "} />}</p>
                       <Link
                         href={`/vendeurs/${group.sellerId}`}
                         className="mt-1 inline-block text-sm font-extrabold text-emerald-900 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-700"
@@ -180,7 +178,7 @@ export default function CartPage() {
                       </Link>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] font-medium text-stone-500">Sous-total vendeur</p>
+                      <p className="text-[11px] font-medium text-stone-500">{<LocalizedText text={"Sous-total vendeur"} />}</p>
                       <p className="mt-1 text-sm font-extrabold text-stone-900">
                         {formatCdfPrice(group.sellerSubtotalCdf)}
                       </p>
@@ -222,14 +220,13 @@ export default function CartPage() {
                                 {item.productName}
                               </h2>
                               <p className="mt-1 text-xs text-stone-500">
-                                {item.saleType === 'WHOLESALE' ? 'Tarif quantité' : 'Tarif unitaire'}
-                                <span aria-hidden="true"> · </span>
-                                {formatCdfPrice(item.unitPriceCdf)} / {item.unit}
+                                <LocalizedText text={item.saleType === 'WHOLESALE' ? 'Tarif quantité' : 'Tarif unitaire'} />
+                                <span aria-hidden="true"> {<LocalizedText text={" · "} />}</span>
+                                {formatCdfPrice(item.unitPriceCdf)} {<LocalizedText text={" / "} />}<LocalizedText text={item.unit} />
                               </p>
                               {!item.isStockSufficient && (
                                 <p className="mt-2 text-xs font-bold text-red-700">
-                                  Stock insuffisant : {item.availableStock} {item.unit} disponibles
-                                </p>
+                                  {<LocalizedText text={" Stock insuffisant : "} />}{item.availableStock} {item.unit} {<LocalizedText text={" disponibles "} />}</p>
                               )}
                             </div>
                           </div>
@@ -237,7 +234,7 @@ export default function CartPage() {
                           <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
                             <div
                               className="inline-flex items-center rounded-xl border border-stone-200 bg-white"
-                              aria-label={`Quantité de ${item.productName}`}
+                              aria-label={language === 'en' ? `Quantity of ${item.productName}` : `Quantité de ${item.productName}`}
                             >
                               <button
                                 type="button"
@@ -245,11 +242,10 @@ export default function CartPage() {
                                   updateQuantity(item.offerId, item.quantity - 1, item.saleType)
                                 }
                                 disabled={item.quantity <= 1}
-                                aria-label={`Réduire la quantité de ${item.productName}`}
+                                aria-label={language === 'en' ? `Decrease quantity of ${item.productName}` : `Réduire la quantité de ${item.productName}`}
                                 className="h-10 w-10 rounded-l-xl text-lg font-semibold text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-700"
                               >
-                                −
-                              </button>
+                                {<LocalizedText text={" − "} />}</button>
                               <span className="min-w-10 px-2 text-center text-sm font-bold text-stone-900">
                                 {item.quantity}
                               </span>
@@ -259,11 +255,10 @@ export default function CartPage() {
                                   updateQuantity(item.offerId, item.quantity + 1, item.saleType)
                                 }
                                 disabled={item.quantity >= item.availableStock}
-                                aria-label={`Augmenter la quantité de ${item.productName}`}
+                                aria-label={language === 'en' ? `Increase quantity of ${item.productName}` : `Augmenter la quantité de ${item.productName}`}
                                 className="h-10 w-10 rounded-r-xl text-lg font-semibold text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-700"
                               >
-                                +
-                              </button>
+                                {<LocalizedText text={" + "} />}</button>
                             </div>
 
                             <p className="min-w-28 text-right text-sm font-extrabold text-stone-900">
@@ -273,8 +268,8 @@ export default function CartPage() {
                             <button
                               type="button"
                               onClick={() => removeFromCart(item.offerId, item.saleType)}
-                              aria-label={`Retirer ${item.productName} du panier`}
-                              title="Retirer cet article"
+                              aria-label={language === 'en' ? `Remove ${item.productName} from cart` : `Retirer ${item.productName} du panier`}
+                              title={language === 'en' ? 'Remove this item' : 'Retirer cet article'}
                               className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-stone-500 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600"
                             >
                               <IconTrash className="h-4 w-4" aria-hidden="true" />
@@ -312,13 +307,13 @@ export default function CartPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-stone-900">{item.offer.productName}</p>
                       <p className="mt-1 text-xs text-stone-500">
-                        {item.offer.sellerName} · Quantité : {item.quantity}
+                        {item.offer.sellerName} {<LocalizedText text={" · Quantité : "} />}{item.quantity}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.offerId, item.saleType)}
-                      aria-label={`Retirer ${item.offer.productName} du panier`}
+                      aria-label={language === 'en' ? `Remove ${item.offer.productName} from cart` : `Retirer ${item.offer.productName} du panier`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-stone-500 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600"
                     >
                       <IconTrash className="h-4 w-4" aria-hidden="true" />
@@ -334,48 +329,46 @@ export default function CartPage() {
                 onClick={clearCart}
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-500 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600"
               >
-                Vider le panier
-              </button>
+                {<LocalizedText text={" Vider le panier "} />}</button>
             </div>
           </section>
 
-          <aside className="lg:col-span-4" aria-label="Récapitulatif de commande">
+          <aside className="lg:col-span-4" aria-label={language === 'en' ? 'Order summary' : 'Récapitulatif de commande'}>
             <div className="space-y-5 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-28">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-800">
-                  Votre commande
-                </p>
-                <h2 className="mt-1 text-lg font-extrabold text-stone-900">Récapitulatif</h2>
+                  {<LocalizedText text={" Votre commande "} />}</p>
+                <h2 className="mt-1 text-lg font-extrabold text-stone-900">{<LocalizedText text={"Récapitulatif"} />}</h2>
               </div>
 
               <dl className="space-y-3 border-y border-stone-100 py-4 text-sm">
                 <div className="flex justify-between gap-4 text-stone-600">
-                  <dt>Articles</dt>
-                  <dd className="font-semibold text-stone-900">{itemCount} unité(s)</dd>
+                  <dt>{<LocalizedText text={"Articles"} />}</dt>
+                  <dd className="font-semibold text-stone-900">{itemCount} {<LocalizedText text={" unité(s)"} />}</dd>
                 </div>
                 <div className="flex justify-between gap-4 text-stone-600">
-                  <dt>Vendeurs</dt>
+                  <dt>{<LocalizedText text={"Vendeurs"} />}</dt>
                   <dd className="font-semibold text-stone-900">{sellerCount}</dd>
                 </div>
                 <div className="flex justify-between gap-4 text-stone-600">
-                  <dt>Sous-total des articles</dt>
+                  <dt>{<LocalizedText text={"Sous-total des articles"} />}</dt>
                   <dd className="font-semibold text-stone-900">
                     {calculation ? formatCdfPrice(calculation.totals.totalCdf) : '—'}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 text-stone-600">
-                  <dt>TVA ({calculation?.vatRatePercent ?? 16} %)</dt>
+                  <dt>{<LocalizedText text={"TVA ("} />}{calculation?.vatRatePercent ?? 16} {<LocalizedText text={" %)"} />}</dt>
                   <dd className="font-semibold text-stone-900">
                     {calculation ? formatCdfPrice(calculation.totals.vatAmountCdf) : '—'}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 pt-1">
-                  <dt className="font-bold text-stone-900">Total à payer</dt>
+                  <dt className="font-bold text-stone-900">{<LocalizedText text={"Total à payer"} />}</dt>
                   <dd className="text-right text-lg font-black text-emerald-900">
                     {calculation
                       ? formatCdfPrice(calculation.totals.totalWithVatCdf)
                       : isLoadingCalculation
-                        ? 'Calcul…'
+                        ? <LocalizedText text="Calcul…" />
                         : '—'}
                   </dd>
                 </div>
@@ -386,8 +379,7 @@ export default function CartPage() {
                   href="/panier/commander"
                   className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-800 px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
                 >
-                  Continuer la commande
-                </Link>
+                  {<LocalizedText text={" Continuer la commande "} />}</Link>
               ) : (
                 <Button
                   variant="primary"
@@ -396,13 +388,13 @@ export default function CartPage() {
                   disabled
                   isLoading={isLoadingCalculation}
                 >
-                  {hasOwnOffer
+                  <LocalizedText text={hasOwnOffer
                     ? 'Retirez votre offre'
                     : calculation?.hasStockShortage
                       ? 'Corrigez les quantités'
                       : hasCalculationError
                         ? 'Total à vérifier'
-                        : 'Calcul du total…'}
+                        : 'Calcul du total…'} />
                 </Button>
               )}
             </div>

@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -79,7 +80,7 @@ export default function SuperAdminPage() {
   };
 
   if (isAuthLoading || (!isSuperAdmin && isLoading)) {
-    return <div className="flex min-h-[60vh] items-center justify-center text-sm font-medium text-stone-500">Vérification des accès…</div>;
+    return <div className="flex min-h-[60vh] items-center justify-center text-sm font-medium text-stone-500">{<LocalizedText text={"Vérification des accès…"} />}</div>;
   }
   if (!isSuperAdmin) return null;
 
@@ -97,70 +98,69 @@ export default function SuperAdminPage() {
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:px-8">
         <section className="h-fit rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Nouvel accès</p>
-            <h2 className="mt-1 text-xl font-black text-stone-900">Créer un administrateur</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-600">Le compte sera actif dès sa création. L’administrateur se connectera avec son adresse email.</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">{<LocalizedText text={"Nouvel accès"} />}</p>
+            <h2 className="mt-1 text-xl font-black text-stone-900">{<LocalizedText text={"Créer un administrateur"} />}</h2>
+            <p className="mt-2 text-sm leading-6 text-stone-600">{<LocalizedText text={"Le compte sera actif dès sa création. L’administrateur se connectera avec son adresse email."} />}</p>
           </div>
 
           <form onSubmit={createAdmin} className="space-y-4">
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-stone-700">Nom complet</span>
+              <span className="text-xs font-bold text-stone-700">{<LocalizedText text={"Nom complet"} />}</span>
               <span className="relative block">
                 <IconUser className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
                 <input className={`${fieldClassName} pl-10`} required minLength={2} autoComplete="name" value={form.fullName} onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value }))} />
               </span>
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-stone-700">Adresse email</span>
+              <span className="text-xs font-bold text-stone-700">{<LocalizedText text={"Adresse email"} />}</span>
               <span className="relative block">
                 <IconMail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
                 <input className={`${fieldClassName} pl-10`} type="email" required autoComplete="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} />
               </span>
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-stone-700">Téléphone RDC</span>
+              <span className="text-xs font-bold text-stone-700">{<LocalizedText text={"Téléphone RDC"} />}</span>
               <span className="relative block">
                 <IconPhone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden="true" />
                 <input className={`${fieldClassName} pl-10`} type="tel" required placeholder="+243…" autoComplete="tel" value={form.phoneNumber} onChange={(event) => setForm((current) => ({ ...current, phoneNumber: event.target.value }))} />
               </span>
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-stone-700">Mot de passe temporaire</span>
+              <span className="text-xs font-bold text-stone-700">{<LocalizedText text={"Mot de passe temporaire"} />}</span>
               <input className={fieldClassName} type="password" required minLength={12} autoComplete="new-password" value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} />
-              <span className="block text-[11px] text-stone-500">12 caractères minimum. Transmettez-le au nouvel administrateur de façon sécurisée.</span>
+              <span className="block text-[11px] text-stone-500">{<LocalizedText text={"12 caractères minimum. Transmettez-le au nouvel administrateur de façon sécurisée."} />}</span>
             </label>
             <Button type="submit" variant="primary" isLoading={isCreating} className="w-full">
-              Créer le compte
-            </Button>
+              {<LocalizedText text={" Créer le compte "} />}</Button>
           </form>
         </section>
 
         <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Accès existants</p>
-              <h2 className="mt-1 text-xl font-black text-stone-900">Administrateurs</h2>
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">{<LocalizedText text={"Accès existants"} />}</p>
+              <h2 className="mt-1 text-xl font-black text-stone-900">{<LocalizedText text={"Administrateurs"} />}</h2>
             </div>
-            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-700">{admins.length} compte(s)</span>
+            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-700">{admins.length} {<LocalizedText text={" compte(s)"} />}</span>
           </div>
 
           {errorMessage && (
-            <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{errorMessage}</div>
+            <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"><LocalizedText text={errorMessage} /></div>
           )}
           {successMessage && (
             <div role="status" className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
               <IconCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {successMessage}
+              <LocalizedText text={successMessage} />
             </div>
           )}
 
           {isLoading ? (
-            <p className="py-12 text-center text-sm text-stone-500">Chargement des comptes…</p>
+            <p className="py-12 text-center text-sm text-stone-500">{<LocalizedText text={"Chargement des comptes…"} />}</p>
           ) : admins.length === 0 ? (
             <div className="rounded-xl border border-dashed border-stone-300 px-4 py-12 text-center">
               <IconUser className="mx-auto h-8 w-8 text-stone-300" aria-hidden="true" />
-              <p className="mt-3 text-sm font-bold text-stone-800">Aucun administrateur secondaire</p>
-              <p className="mt-1 text-xs text-stone-500">Le premier compte peut être créé avec le formulaire.</p>
+              <p className="mt-3 text-sm font-bold text-stone-800">{<LocalizedText text={"Aucun administrateur secondaire"} />}</p>
+              <p className="mt-1 text-xs text-stone-500">{<LocalizedText text={"Le premier compte peut être créé avec le formulaire."} />}</p>
             </div>
           ) : (
             <ul className="space-y-3">
@@ -170,10 +170,10 @@ export default function SuperAdminPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-bold text-stone-900">{admin.fullName}</p>
                       <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${admin.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'}`}>
-                        {admin.isActive ? 'Actif' : 'Désactivé'}
+                        <LocalizedText text={admin.isActive ? 'Actif' : 'Désactivé'} />
                       </span>
                     </div>
-                    <p className="mt-1 break-all text-xs text-stone-600">{admin.email || 'Aucune adresse email'}</p>
+                    <p className="mt-1 break-all text-xs text-stone-600">{admin.email || <LocalizedText text="Aucune adresse email" />}</p>
                     <p className="mt-0.5 text-xs text-stone-500">{admin.phoneNumber}</p>
                   </div>
                   <Button
@@ -184,7 +184,7 @@ export default function SuperAdminPage() {
                     disabled={updatingAdminId !== null}
                     onClick={() => void updateAdminStatus(admin)}
                   >
-                    {admin.isActive ? 'Désactiver' : 'Activer'}
+                    <LocalizedText text={admin.isActive ? 'Désactiver' : 'Activer'} />
                   </Button>
                 </li>
               ))}
