@@ -1,3 +1,4 @@
+import { LocalizedText } from '@/components/i18n/LocalizedText';
 import React from 'react';
 import { Button } from './Button';
 import { IconAlert } from './Icons';
@@ -18,12 +19,11 @@ export function ErrorState({
       <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mb-4">
         <IconAlert className="w-6 h-6" aria-hidden="true" />
       </div>
-      <h3 className="text-lg font-bold text-red-950 mb-2">{title}</h3>
-      <p className="text-sm text-red-700/90 max-w-sm mb-6 leading-relaxed">{message}</p>
+      <h3 className="text-lg font-bold text-red-950 mb-2"><LocalizedText text={title} /></h3>
+      <p className="text-sm text-red-700/90 max-w-sm mb-6 leading-relaxed"><LocalizedText text={message} /></p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Réessayer
-        </Button>
+          {<LocalizedText text={" Réessayer "} />}</Button>
       )}
     </div>
   );

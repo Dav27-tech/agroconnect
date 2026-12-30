@@ -1,4 +1,9 @@
+'use client';
+
 import React from 'react';
+import { LocalizedText } from '../i18n/LocalizedText';
+import { useLanguage } from '../../context/LanguageContext';
+import { messages } from '../../i18n/messages';
 
 export interface SelectOption {
   value: string;
@@ -21,13 +26,15 @@ export function Select({
   id,
   ...props
 }: SelectProps) {
+  const { language } = useLanguage();
+  const localize = (value: string) => language === 'en' ? messages[value] ?? value : value;
   const selectId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
   return (
     <div className="w-full">
       {label && (
         <label htmlFor={selectId} className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">
-          {label}
+          <LocalizedText text={label} />
         </label>
       )}
       <div className="relative rounded-xl border border-stone-300 bg-white transition focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-700/20 shadow-xs">
@@ -35,15 +42,17 @@ export function Select({
           id={selectId}
           className={`w-full bg-transparent appearance-none px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none pr-10 cursor-pointer ${className}`}
           {...props}
+          aria-label={props['aria-label'] ? localize(props['aria-label']) : undefined}
+          title={props.title ? localize(props.title) : undefined}
         >
           {placeholder && (
             <option value="" disabled>
-              {placeholder}
+              <LocalizedText text={placeholder} />
             </option>
           )}
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              <LocalizedText text={opt.label} />
             </option>
           ))}
         </select>

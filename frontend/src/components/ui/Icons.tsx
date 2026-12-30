@@ -204,6 +204,15 @@ export function IconShoppingBag({ className = 'w-5 h-5', ...props }: IconProps) 
   );
 }
 
+export function IconGlobe({ className = 'w-5 h-5', ...props }: IconProps) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
+      <circle cx="12" cy="12" r="9" strokeWidth={1.8} />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 12h18M12 3a15 15 0 010 18m0-18a15 15 0 000 18" />
+    </svg>
+  );
+}
+
 export function IconTrash({ className = 'w-5 h-5', ...props }: IconProps) {
   return (
     <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" {...props}>
