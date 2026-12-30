@@ -1,152 +1,105 @@
-# 🌾 AgroConnect — Marché Agricole Numérique en RDC
+# AgroConnect
 
-> **Place de marché agricole multi-vendeurs opérant exclusivement en République Démocratique du Congo (RDC).**
+AgroConnect is a multi-seller agricultural marketplace for the Democratic Republic of the Congo (DRC). It connects independent agricultural sellers with buyers across the country's 26 provinces.
 
----
+> **Marketplace model:** AgroConnect is a technology intermediary. Sellers own and manage their products, prices, and stock; AgroConnect does not buy, store, or resell agricultural products.
 
-## 🇨🇩 Vision du Projet
+## Technology
 
-**AgroConnect** connecte les agriculteurs vendeurs et les acheteurs à travers les 26 provinces de la RDC. La plateforme propose des espaces acheteur, vendeur-agriculteur, livreur, administrateur et super administrateur. L'inscription acheteur/vendeur et la connexion utilisent une adresse e-mail obligatoire.
+| Area | Technologies |
+| --- | --- |
+| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
+| Backend | Node.js, Express, TypeScript, REST API, Zod |
+| Database | PostgreSQL, Prisma migrations, `pg` runtime client |
+| Currency | CDF |
+| Languages | French and English interface |
 
-> [!IMPORTANT]
-> **Règle commerciale fondamentale :** AgroConnect est **strictement un intermédiaire technique et financier**. AgroConnect n'achète, ne possède, ne stocke ni ne revend aucun produit agricole. Chaque vendeur gère sa propre activité commerciale, ses stocks et ses prix.
+## Quick start
 
----
-
-## 🛠️ Stack Technologique
-
-| Domaine | Technologies |
-| :--- | :--- |
-| **Frontend** | Next.js (App Router), React, TypeScript, Tailwind CSS |
-| **Backend** | Node.js, Express, TypeScript, REST API, Zod Validation |
-| **Base de Données** | PostgreSQL, Prisma ORM |
-| **Monétaire & Calculs** | Arithmétique d'entiers à échelle fixe (`BigInt`), sans virgule flottante JS |
-| **Langue** | Interface et API intégralement en **Français** |
-| **Devise** | Franc Congolais uniquement (`CDF / FC`), sans taux de change |
-| **TVA** | 16 % ajoutés au sous-total des articles et affichés avant validation de la commande |
-
----
-
-## État du Projet
-
-AgroConnect utilise PostgreSQL pour ses données métier. Les paiements en ligne ne sont pas traités sur la plateforme : le client règle le livreur, puis les opérations de collecte et de reversement sont suivies par l'administration.
-
-Les rôles de compte comprennent acheteur, vendeur-agriculteur, livreur, administrateur et super administrateur. Les acheteurs et vendeurs s'inscrivent publiquement avec une adresse e-mail. Les comptes administrateur créés par un super administrateur et les comptes livreur créés par un administrateur doivent remplacer leur mot de passe provisoire lors de leur première connexion. Tous les utilisateurs peuvent modifier leur mot de passe depuis leur compte.
-
-Ce dépôt n'est pas prêt pour la production. Avant de déployer, appliquer les migrations PostgreSQL et examiner la configuration de sécurité et d'exploitation de l'environnement.
-
-## 🚀 Installation et Démarrage
-
-### Prérequis
-- **Node.js** >= 20.x
-- **npm** >= 10.x
-- **PostgreSQL** : non requis pour les scénarios de démonstration en mémoire, mais une implémentation persistante est obligatoire avant toute mise en production.
-
-### Installation
-
-```bash
-npm install --prefix backend
-npm install --prefix frontend
-```
-
-Copiez `backend/.env.example` vers `backend/.env`. Sous PowerShell :
+Requirements: Node.js 20.9 or later, npm, and PostgreSQL.
 
 ```powershell
+npm install --prefix backend
+npm install --prefix frontend
 Copy-Item backend/.env.example backend/.env
 ```
 
-Configurez `DATABASE_URL` pour PostgreSQL, puis appliquez les migrations avant de démarrer l'API :
+Set `DATABASE_URL` in `backend/.env` to your PostgreSQL database, then apply migrations:
 
-```bash
+```powershell
 npm run db:migrate --prefix backend
 ```
 
-### Lancement
+Run the API and frontend in separate terminals:
 
-```bash
-# Terminal 1 : backend (port 5000)
+```powershell
 npm run dev:backend
-
-# Terminal 2 : frontend (port 3000)
 npm run dev:frontend
 ```
 
-Ouvrez ensuite votre navigateur sur : [http://localhost:3000](http://localhost:3000)  
-Point de terminaison santé API : [http://localhost:5000/api/health](http://localhost:5000/api/health)
+Open `http://localhost:3000`. The API health check is at `http://localhost:5000/api/health`.
 
-### Lancer les Tests de Validation Métier
+## Container deployment
 
-```bash
-npm test
-npm run build:backend
-npm run build:frontend
-npm run lint --prefix frontend
+Docker Compose runs PostgreSQL, the backend API, and the frontend as separate services. Docker Compose v2 is required.
+
+From the repository root, copy the container environment template and edit it before starting the services:
+
+```powershell
+Copy-Item .env.docker.example .env -NoClobber
 ```
 
-### Comptes et mots de passe
+Replace the sample values with a long, URL-safe `POSTGRES_PASSWORD`, a random `JWT_SECRET` of at least 32 characters, and the correct `CORS_ORIGIN`. An alphanumeric or hexadecimal database password avoids URL-encoding issues in the connection string. `NEXT_PUBLIC_API_URL` must be the API URL reachable by users' browsers; it is embedded in the frontend image at build time, so rebuild the frontend after changing it.
 
-- La connexion se fait avec l'adresse e-mail.
-- Un administrateur créé par un super administrateur ou un livreur créé par un administrateur doit changer son mot de passe provisoire après sa première connexion. L'accès aux routes protégées reste bloqué jusqu'à ce changement.
-- Tous les rôles peuvent changer leur mot de passe à tout moment depuis **Modifier le mot de passe** dans le menu du compte. Le mot de passe actuel est requis et le nouveau doit comporter au moins 10 caractères.
+Build and start the stack:
 
----
-
-## 📁 Architecture du Dépôt
-
-```
-agroConnect/
-├── backend/                  # API REST Express & Prisma
-│   ├── prisma/
-│   │   └── schema.prisma     # Modèle complet PostgreSQL
-│   ├── src/
-│   │   ├── config/           # Validation env Zod & Constantes RDC
-│   │   ├── common/           # Money (BigInt), Erreurs, Sécurité, Middlewares
-│   │   ├── database/         # Client & Gestionnaire Prisma
-│   │   ├── integrations/     # Frontières d'intégration (Paiement, SMS, Maps, etc.)
-│   │   └── modules/          # 15 Domaines métiers modulaires
-│   │       ├── auth/         # Inscription, connexion et changement sécurisé du mot de passe
-│   │       ├── users/        # Gestion profils & rôles
-│   │       ├── sellers/      # Profils vendeurs-agriculteurs
-│   │       ├── categories/   # Filières agricoles congolaises
-│   │       ├── products/     # Catalogue commun des produits
-│   │       ├── offers/       # Offres vendeurs (prix unitaires et par quantité, stock)
-│   │       ├── inventory/    # Stock partagé anti-survente
-│   │       ├── seller-services/# Conditionnement, tri, express
-│   │       ├── cart/         # Panier multi-vendeurs
-│   │       ├── orders/       # Commande parent + sous-commandes
-│   │       ├── deliveries/   # Opérations logistiques internes (pas de suivi public)
-│   │       ├── notifications/# Notifications multi-canaux
-│   │       ├── finance/      # Commissions et reversements vendeurs
-│   │       └── admin/        # Pilotage et gouvernance
-│   ├── app.ts                # Application Express
-│   └── server.ts             # Démarrage & arrêt gracieux
-├── frontend/                 # Application Next.js App Router
-│   ├── src/
-│   │   ├── app/              # Routes, Layout et Styles Tailwind
-│   │   ├── components/       # Composants réutilisables
-│   │   │   ├── layout/       # Navbar, Footer
-│   │   │   └── marketplace/  # Hero, Rôles, Catalogue, Offres, Fret
-│   │   ├── context/          # Authentification et panier de session
-│   │   ├── constants/        # Provinces RDC, opérateurs Mobile Money
-│   │   ├── types/            # Types TypeScript partagés
-│   │   └── utils/            # Formatage monétaire sécurisé
-└── docs/                     # Documentation d'architecture complète
-    ├── PROJECT_OVERVIEW.md
-    ├── BUSINESS_RULES.md
-    ├── ARCHITECTURE.md
-    ├── EXTERNAL_INTEGRATIONS.md
-    └── DEVELOPMENT_GUIDE.md
+```powershell
+docker compose up --build -d
+docker compose ps
 ```
 
----
+Compose waits for PostgreSQL, applies pending Prisma migrations, then starts the backend and frontend. PostgreSQL data and uploaded product images are persisted in named volumes.
 
-## 📚 Documentation Détaillée
+- Frontend: `http://localhost:3000`
+- Backend health: `http://localhost:5000/api/health`
+- API documentation: `http://localhost:5000/api/v1/docs`
 
-- [Aperçu du projet](docs/PROJECT_OVERVIEW.md)
-- [Règles métier](docs/BUSINESS_RULES.md)
+View service logs with `docker compose logs -f frontend backend`. Stop the services with `docker compose down`; this keeps the named data volumes. `docker compose down --volumes` deletes the database and uploaded files. For production, use HTTPS and set `CORS_ORIGIN` and `NEXT_PUBLIC_API_URL` to the public frontend and API origins.
+
+## GitHub Actions and container packages
+
+The [workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It applies migrations to a temporary PostgreSQL service, runs backend business-rule and CORS tests, lints the frontend, and builds both applications. Only after these checks pass on `main` or a `v*` version tag does it publish the backend, frontend, and migration-runner images to GitHub Container Registry (GHCR), tagged with the branch or release and commit SHA. It prepares images but does not deploy them.
+
+Before using the published frontend image, add the repository variable `NEXT_PUBLIC_API_URL` in GitHub Settings → Secrets and variables → Actions. Set it to the API URL reachable by browsers (for example, `https://api.example.com/api/v1`); this value is embedded in the frontend image at build time. `NEXT_PUBLIC_FORMSPREE_FORM_ID` is optional. The workflow uses `GITHUB_TOKEN` to publish packages.
+
+To run Compose with published images, set `BACKEND_IMAGE`, `FRONTEND_IMAGE`, and `MIGRATIONS_IMAGE` in `.env` to the matching `ghcr.io/<owner>/agroconnect-backend:<tag>`, `ghcr.io/<owner>/agroconnect-frontend:<tag>`, and `ghcr.io/<owner>/agroconnect-migrations:<tag>` references. Use the same tag for all three images, then run `docker compose pull` and `docker compose up -d --no-build`. GHCR packages may be private; authenticate on the deployment host with `docker login ghcr.io` and a token that has `read:packages`, or make the packages public in GitHub settings. Never commit that token.
+
+## Create the initial super administrator
+
+For a non-Docker setup, after configuring `backend/.env` and starting PostgreSQL, run the migrations and the interactive setup from the repository root:
+
+```powershell
+npm run db:migrate --prefix backend
+npm run superadmin:create --prefix backend
+```
+
+The setup prompts for the account details and a hidden password (at least 12 characters). It creates the initial `SUPER_ADMIN` account, which also has the `ADMIN` role. Sign in at `http://localhost:3000/connexion` with the account email. See the [backend README](backend/README.md#create-the-initial-super-administrator) for the phone-number format and setup details.
+
+For a Docker deployment, create the account interactively inside the running backend container:
+
+```powershell
+docker compose exec backend node scripts/create-super-admin.js
+```
+
+## Documentation
+
+- [Frontend setup and details](frontend/README.md)
+- [Backend setup, API, and database](backend/README.md)
+- [Project overview](docs/PROJECT_OVERVIEW.md)
+- [Business rules](docs/BUSINESS_RULES.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Base de données](docs/DATABASE.md)
-- [Plan d'intégration externe](docs/EXTERNAL_INTEGRATIONS.md)
-- [Installation, tests et préproduction](docs/DEVELOPMENT_GUIDE.md)
-- [API OpenAPI](http://localhost:5000/api/v1/docs) après démarrage du backend
+- [Database](docs/DATABASE.md)
+- [External integrations](docs/EXTERNAL_INTEGRATIONS.md)
+- [Development guide](docs/DEVELOPMENT_GUIDE.md)
 
+The application is not production-ready without environment-specific security, deployment, monitoring, and database configuration.
