@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { IconChevronRight } from '../ui/Icons';
+import { LocalizedText } from '../i18n/LocalizedText';
 
 export interface BreadcrumbItem {
   label: string;
@@ -33,10 +34,10 @@ export function PageHeader({
                 {idx > 0 && <IconChevronRight className="w-3.5 h-3.5 text-stone-400" />}
                 {bc.href ? (
                   <Link href={bc.href} className="hover:text-emerald-800 transition">
-                    {bc.label}
+                    <LocalizedText text={bc.label} />
                   </Link>
                 ) : (
-                  <span className="text-stone-900 font-semibold">{bc.label}</span>
+                  <span className="text-stone-900 font-semibold">                  <LocalizedText text={bc.label} /></span>
                 )}
               </React.Fragment>
             ))}
@@ -47,13 +48,13 @@ export function PageHeader({
           <div>
             <div className="flex items-center gap-3 mb-2 flex-wrap">
               <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-                {title}
+                <LocalizedText text={title} />
               </h1>
               {badge}
             </div>
             {subtitle && (
               <p className="text-sm text-stone-600 max-w-2xl font-normal leading-relaxed">
-                {subtitle}
+                <LocalizedText text={subtitle} />
               </p>
             )}
           </div>
